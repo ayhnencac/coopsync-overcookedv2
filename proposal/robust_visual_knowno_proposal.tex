@@ -1,0 +1,79 @@
+\documentclass[9.5pt,a4paper]{article}
+\usepackage[margin=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem,xcolor,amsmath}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlist[enumerate]{leftmargin=13pt,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{leftmargin=13pt,itemsep=1pt,topsep=1pt}
+\newcommand{\sect}[1]{\vspace{4pt}\noindent\textbf{\normalsize #1}\par\vspace{1pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+
+\noindent\textbf{\large (1) Project Title:} {\large\bfseries Robust Visual-KnowNo: Uncertainty-Aligned and Trustworthy Visual Communication for Embodied Multi-Agent Collaboration}
+
+\sect{(2) Team Information}
+\textbf{Team Members:} Junhao Huang, Heyang Li, Yifan Zhu
+
+\sect{(3) Problem Motivation}
+Imagine two embodied agents collaborating to build a 3D structure in Minecraft. \textbf{Receiver B} stands at the build site with its live egocentric camera and block inventory, pointing to an empty cell where it needs to know which material to place. \textbf{Sender A} observes the target blueprint from a different viewpoint and must transmit a compact visual crop over a bandwidth-limited channel. In practice, collaboration fails in three ways: (i) \textbf{Bandwidth vs.\ Crop Ambiguity}---large $160\times 160$ crops ($\sim$6.7--7.2\,KB) waste bandwidth on background clutter, while tight $64\times 64$ crops ($\sim$1.5\,KB) can miss the target or context; (ii) \textbf{Blind Overconfidence}---standard receivers emit a greedy top-1 action even when ambiguous, never knowing \emph{when} to ask for clarification; and (iii) \textbf{Channel Fragility \& Spoofing}---real channels suffer from localization jitter, severe JPEG compression, pixel noise, or spoofed same-scene partner crops. Grounded in \emph{Interactive AI} (Lectures 10--12), we unify parameter-shared cross-view modeling, conformal uncertainty-triggered communication, and adversarially trustworthy defense.
+
+\sect{(4) Background and Related Work}
+\textbf{Embodied Multi-Agent Benchmarks:} \href{https://arxiv.org/abs/2412.05255}{TeamCraft} (Long et al., 2024) evaluates visual collaboration in Minecraft, while COMBO (Zhang et al., 2024) studies decentralized cooking/puzzle tasks with RGB exchange. Our controlled sender-only-goal TeamCraft Build variant isolates visual communication necessity by hiding the blueprint from the receiver. \textbf{Cross-Agent Modeling \& Adaptive Vision:} Parameter sharing and joint-action modeling (Lecture 10) infer partner intent from egocentric observations; \href{https://arxiv.org/abs/2610.21323}{AdaLoop} (2026) adds adaptive recurrent vision passes, but layer-0 \texttt{patch\_embed} request conditioning lacked cross-view semantic invariance. \textbf{Uncertainty \& Robustness:} \textbf{KnowNo} (Ren et al., 2023; Lecture 11) uses Split Conformal Prediction to trigger help when an LLM planner's prediction set exceeds size 1, while Madry et al.\ (2018; Lecture 12) expose silent failures under $L_\infty$ and adaptive attacks. \textbf{Gap:} No prior work unifies foveated cross-view visual communication with conformal uncertainty gating and multi-agent channel threat defenses.
+
+\sect{(5) Problem Formulation and Goals}
+We model the task as a bandwidth-constrained \textbf{Dec-POMDP / POSG}. Receiver B observes its live RGB view $o_B$ and inventory $\mathcal{Y}$ and sends a visual query $q$. Sender A observes its private target view $o_A$ and sends a JPEG crop $m$ ($\le 16\text{\,KB}$ budget). Receiver B outputs a conformal prediction set $C_\alpha(m) \subseteq \mathcal{Y}$: if $|C_\alpha(m)| = 1$, B acts immediately ($0$ extra bytes); if $|C_\alpha(m)| \ne 1$, B triggers Stage-2 clarification conditioned on $C_\alpha(m)$. We investigate three research questions:
+\begin{itemize}
+\item \textbf{RQ1 (What to send):} Can deep ViT cross-view conditioning select foveated $64\times 64$ or Top-2 $64\times 64$ crops that preserve task accuracy at $<50\%$ of $160\times 160$ byte cost?
+\item \textbf{RQ2 (When to communicate):} Can split conformal prediction trigger Stage-2 clarification only when needed while maintaining empirical coverage $\ge 1-\alpha$?
+\item \textbf{RQ3 (How to stay trustworthy):} Can a hybrid semantic-VLM + cross-view consistency gate detect localization shifts, compression, $L_\infty$ noise, and same-scene spoofing?
+\end{itemize}
+\textbf{Explicit Assumptions:} In our feasibility pilot, Stage-2 clarification uses an oracle target $64\times 64$ crop as a KnowNo-style \emph{Human/Teammate Clarification Upper Bound}; in the full project, we replace this with an \textbf{Autonomous $C_\alpha$-Conditioned Re-Zoom} module.
+
+\newpage
+\sect{(6) Planned Methods and Preliminary Feasibility Pilot}
+\textbf{Planned Architecture:} (a) \textbf{Parameter-Shared Deep-ViT Cross-View Sender:} Encode the partner's RGB request through the full frozen \texttt{Qwen2.5-VL} ViT (zero AdaLN condition), pool semantic tokens via \texttt{DeepRequestConditioner} to modulate AdaLN layers, and score sender patches via normalized cross-view attention trained with within-scene contrastive pairs to emit foveated $64\times 64$ or Top-2 $64\times 64$ crops. (b) \textbf{Two-Stage Visual-KnowNo Gate:} Using $S(m,y) = 1 - p(y\mid m)$, calibrate $\hat{q}_\alpha$ on scene-separated data (leave-one-scene-out for texture matching; zero-shot option logits for \texttt{Qwen2.5-VL-7B}) and clarify whenever $|C_\alpha(m)| \ne 1$. (c) \textbf{Hybrid VLM + Cross-View Consistency Defense:} Fuse texture and VLM probabilities ($0.5 p_A + 0.5 p_B$) and add a cross-view request-reply consistency verifier with adversarial calibration.
+
+\textbf{Preliminary Feasibility Pilot ($n=17$ Unseen-Scene Test Decisions):}
+Averaged across two random executions of our Deep-ViT 3B sender, cross-view conditioning achieves \textbf{15.0/17} (88.2\%) target localization, \textbf{5.5/17} (32.4\%) tight $64\times 64$ receiver accuracy at \textbf{1.54\,KB}, and \textbf{9.0/17} (52.9\%) Top-2 $64\times 64$ accuracy at \textbf{3.07\,KB}---a \textbf{54--77\% byte reduction} vs.\ $160\times 160$ (6.69\,KB). In two-stage mode starting from model-selected $64\times 64$ crops, Visual-KnowNo raises accuracy from 5/17 (29.4\%) to 9/17 (52.9\%) at \textbf{2.69\,KB} mean total (60\% savings). Below, we evaluate conformal gating ($\alpha=0.20$) under channel threats:
+
+\vspace{2pt}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}Y c c c@{}}
+\toprule
+Condition / Threat ($n=17$ Frozen Test) & Texture (Rec A) Acc / Unsf / Cov & VLM (7B, Rec B) Acc / Unsf / Cov & Hybrid ($0.5\text{A}+0.5\text{B}$) Acc / Unsf / Cov \\
+\midrule
+Clean Oracle $160\times 160$ & \textbf{70.6\%} / \textbf{0.0\%} / 88.2\% & 47.1\% / \textbf{0.0\%} / \textbf{94.1\%} & \textbf{70.6\%} / \textbf{0.0\%} / \textbf{94.1\%} \\
+T1: Localization Shift ($+80$\,px) & 11.8\% / 23.5\% / 35.3\% & 5.9\% / \textbf{0.0\%} / 70.6\% & 5.9\% / \textbf{5.9\%} / 41.2\% \\
+T2: Spoofed Same-Scene RGB & 0.0\% / 47.1\% / 5.9\% & 5.9\% / \textbf{5.9\%} / 41.2\% & 0.0\% / \textbf{17.6\%} / 17.6\% \\
+T3: Severe JPEG ($q=10$) & 58.8\% / \textbf{0.0\%} / 88.2\% & 41.2\% / 5.9\% / 88.2\% & 52.9\% / \textbf{0.0\%} / \textbf{94.1\%} \\
+T4: $L_\infty$ Noise ($\epsilon=32/255$) & 41.2\% / \textbf{0.0\%} / 94.1\% & 47.1\% / \textbf{0.0\%} / 94.1\% & 47.1\% / \textbf{0.0\%} / \textbf{94.1\%} \\
+\bottomrule
+\end{tabularx}\par}
+
+\vspace{2pt}
+\textbf{AUROC Diagnostic \& Design Insight:} Single-crop entropy AUROC cleanly separates $L_\infty$ noise (\textbf{0.80} Rec A) and shift-80 (\textbf{0.69} Hybrid) from clean crops, but drops to \textbf{$<0.50$} (0.37--0.47) on same-scene spoofed crops. Because a valid wrong-location block from the same scene looks in-distribution to any single-crop classifier, single-crop uncertainty alone cannot defeat semantic spoofing---directly motivating our planned \textbf{cross-view request-reply consistency verifier} and VLM calibration to reduce the clean trigger rate (94.1\%).
+
+\textbf{Datasets, Compute \& Safety:} We will scale TeamCraft from 9 swamp scenes to 30--50+ multi-biome scenes plus a private-state COMBO control, using \texttt{Qwen2.5-VL-3B/7B} on our single-H100 Slurm cluster. The data contains zero human PII; safety focuses on preventing wrong physical placements under spoofed channels.
+
+\sect{(7) Evaluation Plan, Baselines, and Project Schedule}
+\textbf{Metrics:} Placement/task accuracy, empirical conformal coverage vs.\ $1-\alpha$, selective accuracy \& trigger rate, bytes per decision, OOD/spoof AUROC, and unsafe wrong-action rate under adaptive PGD, shift, and spoof threats. \textbf{Baselines:} Silence, fixed-center crop, prior raw-patch AdaLoop, uncalibrated greedy receivers, Rec A / Rec B / Hybrid gates, and autonomous $C_\alpha$-conditioned re-zoom vs.\ oracle Stage-2 upper bound.
+
+\vspace{1pt}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{14mm} Y@{}}
+\toprule
+Timeline & Actionable Milestone \\
+\midrule
+Week 1 & Multi-biome TeamCraft scaling to 30--50+ scenes \& multi-seed Deep-ViT training (eliminating small-sample variance). \\
+Week 2 & Cross-view request--reply consistency verifier \& calibrated Hybrid Visual-KnowNo gate (reducing clean trigger rate). \\
+Week 3 & White-box PGD / adaptive attack stress testing \& fast adversarial conformal calibration (Lecture 12). \\
+Week 4 & Closed-loop multi-step physical Minecraft + private-state COMBO rollouts \& final report with honest failure analysis. \\
+\bottomrule
+\end{tabularx}\par}
+
+\vspace{3pt}
+\noindent\textbf{References:} {\footnotesize [1] Ren et al., \emph{KnowNo}, CoRL 2023. [2] Madry et al., \emph{Adversarially Robust Deep Learning}, ICLR 2018. [3] Long et al., \emph{TeamCraft}, 2024. [4] Zhang et al., \emph{COMBO}, 2024. [5] \emph{AdaLoop}, 2026. [6] Bai et al., \emph{Qwen2.5-VL}, 2025.}
+
+\end{document}

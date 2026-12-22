@@ -1,0 +1,280 @@
+{
+  "run": {
+    "mode": "real_local_transformers_inference",
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "endpoint": "http://127.0.0.1:8000/v1",
+    "max_calls": 18,
+    "max_seconds": 600,
+    "max_output_tokens": 1024,
+    "temperature": 0,
+    "created_unix": 1796264708.8420668,
+    "status": "completed",
+    "model_path": "/home/hjh/interactive-ai-comm/models/Qwen2.5-VL-3B-Instruct",
+    "torch_version": "2.8.0+cu128",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "slurm_job_id": "40645",
+    "actual_calls": 18,
+    "scenes": 6,
+    "elapsed_seconds": 51.877401104196906,
+    "protocol": "post-pilot diagnostic; oracle access explicit; not held-out"
+  },
+  "means": {
+    "oracle_json": 0.611111111111111,
+    "oracle_prose": 0.5277777777777778,
+    "no_message": 0.5277777777777778
+  },
+  "rows": [
+    {
+      "task": "n04_00",
+      "condition": "oracle_json",
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.25,
+        "connected": 0.75
+      }
+    },
+    {
+      "task": "n04_00",
+      "condition": "oracle_prose",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.25,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n04_00",
+      "condition": "no_message",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.25,
+        "connected": 0.75
+      }
+    },
+    {
+      "task": "n08_00",
+      "condition": "oracle_json",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.25,
+        "connected": 0.75
+      }
+    },
+    {
+      "task": "n08_00",
+      "condition": "oracle_prose",
+      "correct": 5,
+      "total": 12,
+      "accuracy": 0.4166666666666667,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.0,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n08_00",
+      "condition": "no_message",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n12_00",
+      "condition": "oracle_json",
+      "correct": 8,
+      "total": 12,
+      "accuracy": 0.6666666666666666,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 1.0,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n12_00",
+      "condition": "oracle_prose",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n12_00",
+      "condition": "no_message",
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.75
+      }
+    },
+    {
+      "task": "n04_01",
+      "condition": "oracle_json",
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.75,
+        "connected": 1.0
+      }
+    },
+    {
+      "task": "n04_01",
+      "condition": "oracle_prose",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.5,
+        "connected": 0.25
+      }
+    },
+    {
+      "task": "n04_01",
+      "condition": "no_message",
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n08_01",
+      "condition": "oracle_json",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n08_01",
+      "condition": "oracle_prose",
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n08_01",
+      "condition": "no_message",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    },
+    {
+      "task": "n12_01",
+      "condition": "oracle_json",
+      "correct": 8,
+      "total": 12,
+      "accuracy": 0.6666666666666666,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.75,
+        "above": 0.5,
+        "connected": 0.75
+      }
+    },
+    {
+      "task": "n12_01",
+      "condition": "oracle_prose",
+      "correct": 8,
+      "total": 12,
+      "accuracy": 0.6666666666666666,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 1.0
+      }
+    },
+    {
+      "task": "n12_01",
+      "condition": "no_message",
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "invalid_or_missing": 0,
+      "extra_keys": [],
+      "by_relation": {
+        "left_of": 0.5,
+        "above": 0.5,
+        "connected": 0.5
+      }
+    }
+  ]
+}

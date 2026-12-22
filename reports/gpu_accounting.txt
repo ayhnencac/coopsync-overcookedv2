@@ -1,0 +1,10 @@
+JobID|State|ElapsedRaw|AllocTRES|ExitCode
+40640|COMPLETED|110|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40640.batch|COMPLETED|110|cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40640.extern|COMPLETED|110|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40645|COMPLETED|59|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40645.batch|COMPLETED|59|cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40645.extern|COMPLETED|59|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40649|COMPLETED|106|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40649.batch|COMPLETED|106|cpu=4,gres/gpu=1,mem=32G,node=1|0:0
+40649.extern|COMPLETED|106|billing=1,cpu=4,gres/gpu=1,mem=32G,node=1|0:0

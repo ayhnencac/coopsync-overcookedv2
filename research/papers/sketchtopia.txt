@@ -1,0 +1,735 @@
+                         This CVPR paper is the Open Access version, provided by the Computer Vision Foundation.
+                                      Except for this watermark, it is identical to the accepted version;
+                                the final published version of the proceedings is available on IEEE Xplore.
+
+
+
+
+          Sketchtopia: A Dataset and Foundational Agents for Benchmarking
+           Asynchronous Multimodal Communication with Iconic Feedback
+
+                             Mohd Hozaifa Khan Ravi Kiran Sarvadevabhatla
+                  Centre for Visual Information Technology (CVIT), IIIT Hyderabad, India
+                               {mohd.hozaifa@research., ravi.kiran@}iiit.ac.in
+
+
+
+                        Abstract                                    attempts to guess the target phrase (Fig. 1). This setup en-
+                                                                    courages creative, non-verbal communication under time
+   We introduce Sketchtopia, a large-scale dataset and AI           pressure, leveraging iconic feedback gestures (e.g. , ,
+framework designed to explore goal-driven, multimodal               and ). The rules of Pictionary forbid the Drawer from writ-
+communication through asynchronous interactions in a                ing text. Coupled with the time limit, this restriction often
+Pictionary-inspired setup. Sketchtopia captures natural hu-         leads to creative player responses and generated content.
+man interactions, including freehand sketches, open-ended               Unlike prior works [8, 23], Sketchtopia captures authen-
+guesses, and iconic feedback gestures, showcasing the com-          tic, hand-drawn sketches, feedback gestures, and natural
+plex dynamics of cooperative communication under con-               editing actions (e.g., undo strokes). Our dataset not only fa-
+straints. It features over 20K gameplay sessions from 916           cilitates the study of multimodal goal-driven communication
+players, capturing 263K sketches, 10K erases, 56K guesses           but also serves as a testbed for novel AI agents. We present
+and 19.4K iconic feedbacks. We introduce multimodal foun-           foundational agents, D RAW B OT and G UESS B OT, designed
+dational agents with capabilities for generative sketching,         to asynchronously engage in multimodal interactions, lever-
+guess generation and asynchronous communication. Our                aging both visual and textual modalities. This unique asyn-
+dataset also includes 800 human-agent sessions for bench-           chronous communication mirrors real-life scenarios where
+marking the agents. We introduce novel metrics to char-             agents must continuously think and act in parallel rather than
+acterize collaborative success, responsiveness to feedback          turn-taking. We make the following contributions:
+and inter-agent asynchronous communication. Sketchtopia             • Sketchtopia: A large-scale, multimodal dataset of
+pushes the boundaries of multimodal AI, establishing a new            Pictionary-like game episodes, capturing asynchronous
+benchmark for studying asynchronous, goal-oriented inter-             interactions with sketches, guesses, and gestural feedback.
+actions between humans and AI agents. The dataset can be            • Two foundational AI agents, D RAW B OT and G UESS B OT,
+found at https://sketchtopia25.github.io/                             that demonstrate asynchronous, goal-driven multimodal
+                                                                      communication with generative capabilities.
+                                                                    • Introduction of novel metrics to assess agent performance
+1. Introduction                                                       in terms of game outcomes, individual contributions, and
+                                                                      effectiveness in asynchronous multimodal communication.
+Human communication is inherently multimodal and goal-
+driven, often relying on non-verbal cues such as gestures
+                                                                    2. Related Works
+and sketches to overcome language and cultural barri-
+ers [1, 34, 43]. Non-verbal interactions enable shared under-       Sketch datasets: Existing sketch datasets primarily focus on
+standing despite constraints [20, 35]. Understanding such           recognition [13, 40], segmentation [22, 26, 36, 47, 49, 51],
+dynamics is key to developing multimodal AI agents capable          and retrieval [53], with labels assigned to the final sketch.
+of achieving shared goals in constrained environments while         In contrast, our dataset includes intermediate text “guess"
+communicating asynchronously [6, 21].                               annotations from gameplay, providing temporal grounding
+   With this motivation, we study communication-                    for sketches throughout the drawing process. Additionally,
+constrained asynchronous interactions in a casual game set-         our dataset covers a wider array of categories, including
+ting. We introduce Sketchtopia, a large-scale multi-modal           abstract concepts (nouns, verbs, adjectives). Some works
+dataset containing web-based gameplay episodes of Pic-              incorporate text guessing to simulate Pictionary [41], but
+tionary, the popular cooperative social game. In each episode,      lack the complexity and richness generated by interacting
+a Drawer sketches clues while a Guesser asynchronously              agents and gameplay dynamics.
+
+
+
+                                                                 18176
+Figure 1. Multimodal Interaction in Sketchtopia: Timeline of key game elements, showing asynchronous responses from Guesser and
+Drawer. Green tick indicates a correct guess by the Guesser.
+
+
+                             Shared                                                                        Feedback            Content
+Approaches
+                             Goal
+                                      Drawer   Guesser   Visual Content
+
+                                                         Cont.   Grd.
+                                                                          Draw Content     Guess Content
+                                                                                                           (Multi-modal)       Editing
+                                                                                                                                         Async.
+                                                                                                                                                     tive sketch creation using detailed textual instructions. Pix-
+Sketchtopia (Ours)
+Iconary [8]
+                               ✓
+                               ✓
+                                        ✓
+                                        ✓
+                                                 ✓
+                                                 ✓
+                                                          ✓
+                                                          ✗
+                                                                   ✓
+                                                                   ✓
+                                                                            Freehand
+                                                                           Icons (text)
+                                                                                              Phrase
+                                                                                               Sent.
+                                                                                                            ✓( ,
+                                                                                                                   ✗
+                                                                                                                       ,   )     ✓
+                                                                                                                                 ✗
+                                                                                                                                           ✓
+                                                                                                                                           ✗
+                                                                                                                                                     elor [7] generates sketches efficiently with minimal strokes
+Co-Draw [23]                   ✓        ✓        ✓        ✗        ✓      ClipArt (text)       Sent.               ✗             ✗         ✗
+Tell, Draw, Repeat [14]
+Scones [19]
+                               ✗
+                               ✗
+                                        ✓
+                                        ✓
+                                                 ✗
+                                                 ✗
+                                                          ✓
+                                                          ✓
+                                                                   ✓
+                                                                   ✓
+                                                                              Image
+                                                                            Freehand
+                                                                                               Sent.
+                                                                                               Sent.
+                                                                                                                   ✗
+                                                                                                                   ✗
+                                                                                                                                 ✗
+                                                                                                                                 ✗
+                                                                                                                                           ✗
+                                                                                                                                           ✗
+                                                                                                                                                     for a given word. Generally, these works do not involve a
+Pixelor [7]
+Visual QA
+                               ✗
+                               ✗
+                                        ✓
+                                        ✗
+                                                 ✗
+                                                 ✓
+                                                          ✓
+                                                          ✓
+                                                                   ✗
+                                                                   ✓
+                                                                            Sketches
+                                                                                ✗
+                                                                                                ✗
+                                                                                               Sent.
+                                                                                                                   ✗
+                                                                                                                   ✗
+                                                                                                                                 ✗
+                                                                                                                                 ✗
+                                                                                                                                           ✗
+                                                                                                                                           ✗         guesser in the loop and lack mechanisms for feedback-based
+SketchGuess[41]                ✗        ✗        ✓        ✓        ✓            ✗             Phrase               ✗             ✗         ✗
+Vis. Dialogue Agents [9]
+Coop. Dialogue Agents [11]
+                               ✗
+                               ✓
+                                        ✗
+                                        ✗
+                                                 ✓
+                                                 ✓
+                                                          ✓
+                                                          ✓
+                                                                   ✓
+                                                                   ✓
+                                                                                ✗
+                                                                                ✗
+                                                                                               Sent.
+                                                                                               Sent.
+                                                                                                                   ✗
+                                                                                                                   ✗
+                                                                                                                                 ✗
+                                                                                                                                 ✗
+                                                                                                                                           ✗
+                                                                                                                                           ✗
+                                                                                                                                                     sketch adaptation. As a complementary work, Sarvadevab-
+Embodied VQA [11]              ✓        ✗        ✓        ✓        ✓            ✗              Sent.               ✗             ✗         ✗
+                                                                                                                                                     hatla et al. [41] introduce a guesser agent trained to generate
+Table 1. Agents Comparison: A comparative summary of agent ca-                                                                                       human-like guesses in response to iterative rendering of pre-
+pabilities. Cont.: Continuous sketching; Grd.: Grounding of sketch                                                                                   drawn object sketches. However, their approach neglects
+content; Draw/Guess Content: Agent’s output format; Async.:                                                                                          interactivity and feedback, which are crucial elements of
+Asynchronous communication support; Sent.: Sentence.                                                                                                 offline Pictionary.
+                                                                                                                                                        Recent works introduce Teller and Drawer agents with
+Cooperative Gameplay: Cooperative games with partial                                                                                                 roles similar to Drawer and Guesser for dynamic, coop-
+observability (CPO) are often used to study shared-goal com-                                                                                         erative multimodal dialogue or gameplay. In Tell, Draw,
+munication strategies [5, 12]. Guessing games are a popular                                                                                          Repeat [14], a drawer generates and modifies images itera-
+subcategory; for example, Ashktorab et al. [2, 3] investigate                                                                                        tively based on detailed linguistic instructions from a teller.
+a game where a ‘Giver’ conveys a word using text. Similarly,                                                                                         Unlike Pictionary, the teller always has access to the final
+Das et al. [10] focus on image retrieval in a text-based guess-                                                                                      image and neither multimodal interaction nor a long-term
+ing game. Other multimodal versions include Charades,                                                                                                goal. mmDialogue [15] employs multi-modal dialogue in
+where speech-based guesses correspond to physical enact-                                                                                             terms of both visual and text generation, but the interactions
+ment [4], and Iconary, where a ‘Drawer’ uses visual icons                                                                                            are not goal-oriented. Agents in Iconary [8] mimic drawings
+to help a ‘Guesser’ interpret a phrase [8]. Suglia et al. [46]                                                                                       with discrete icons and detailed textual interaction from the
+address visual guessing in zero-shot OOV cases for Guess-                                                                                            guesser. In Co-draw [23], the agents engage in goal-driven
+What and CompGuessWhat benchmarks [45]. Unlike the                                                                                                   collaborative communication, where the teller communicates
+works mentioned above, Sketchtopia introduces significantly                                                                                          with the drawer in natural language using discrete clip-art
+more complex gameplay. It involves contextual and genera-                                                                                            icons instead of sketches. The works of Qiu et al. [37] and
+tive free-form sketching, an open-ended guesser vocabulary,                                                                                          Lei et al. [25] explore AI-driven emergent communication.
+iconic feedback, and asynchronous, natural communication                                                                                             LLM Agents: LLMs are increasingly used to test coop-
+between players.                                                                                                                                     erative communication and strategic reasoning in games,
+Communication Agents: Several research efforts in                                                                                                    focusing on text generation without visual environment pro-
+Pictionary-like settings introduce agents that focus solely on                                                                                       cessing [24, 27, 50]. REVECA [42] extends this by intro-
+sketch generation. Scones [19] introduces agents for itera-                                                                                          ducing LLM-based agents interacting in partially observable
+
+
+
+                                                                                                                                                  18177
+Works                     # Sketch   Pr. Mod.   Lang. Ground.   Form     Erase   Strokes   Cat.
+                                                IntG.   Final
+                                                                                                          Role        Action       Format          Timestamp
+Sketchtopia (Ours)
+TU-Berlin [13]
+                           263K
+                           20K
+                                     Txt, Fdb
+                                        ✗
+                                                 ✓
+                                                 ✗
+                                                         ✓
+                                                         ✓
+                                                                Scene
+                                                                 Obj
+                                                                          ✓
+                                                                          ✗
+                                                                                   ✓
+                                                                                   ✓
+                                                                                           200
+                                                                                           250
+                                                                                                          Drawer     Strokes1      SVG2              t1 → t2
+Quick Draw [17]
+Sketchy [40]
+                           50M
+                           75K
+                                        ✗
+                                        ✗
+                                                 ✗
+                                                 ✗
+                                                         ✓
+                                                         ✓
+                                                                 Obj
+                                                                 Obj
+                                                                          ✗
+                                                                          ✗
+                                                                                   ✓
+                                                                                   ✓
+                                                                                           345
+                                                                                           125
+                                                                                                                                   bool                 t
+SketchyScene [57]          29K         Ph        ✗       ✓       Sc       ✗        ✗         -                                     bool                 t
+ImageNet-Sketch [48]       50K          ✗        ✗       ✓       Obj      ✗        ✗       1000
+Scene Sketcher             1225        Ph        ✗       ✓      Obj,Sc    ✗        ✓        14                                     SVG               t1 → t2
+SketchyCOCO [16]           14K       Ph, EM      ✗       ✓      Obj,Sc    ✗        ✓        17
+QUML-Shoe [53]              419        Ph        ✗       ✓       Obj      ✗        ✗         1                           ◎        (x,y)              t1 → t2
+TU-Berlin Extended [55]    20K         Ph        ✗       ✓       Obj      ✗        ✗       250
+SketchGuess-160 [41]       8960        Txt       ✓       ✓       Obj      ✗        ✓       160
+                                                                                                          Guesser     Guess          Text                t
+                                                                                                                                    bool                 t
+Table 2. Sketch Dataset Comparison:; Img.: Image; Pr. Mod.:
+Other modalities; Lang. Ground.: Language Grounding; IntG:                                                * SVG denotes white stroke over black background
+Intermediate Guesses;Final: Final guess;Txt: Text; Fdb: Feed-
+back;Sc: Scene; Obj: Object; Cat: Categories; Ph: Photo; EM:                                                     Table 3. Session Actions and Data Formats
+Edge Map
+
+
+3D scenes. While Vision Language Models (VLMs) han-
+dle multi-turn multimodal dialogues [31], they lack multi-
+modal generative capabilities crucial for Pictionary. More-
+over, most LLMs and VLMs operate on turn-based rather
+than full-duplex communication. Our agents, by contrast,
+are simpler, communicate asynchronously and are more re-
+sponsive.
+
+3. Dataset                                                                                           Figure 2. Game Distribution: Drawer and Guesser actions dis-
+                                                                                                     tributed across time; sorted in decreasing order of success rate. For
+3.1. Game Setup                                                                                      successful games, drawer actions preceded the guesser actions and
+                                                                                                     usually last a shorter duration
+Each game session consists of role-specific actions by the
+two players, viz. Drawer and Guesser. Each session presents
+a new target word for the Drawer to illustrate and the Guesser                                       study of human-AI interaction dynamics. Dataset Quality
+to speculate. The session ends when the time limit (120 sec)                                         / Ethical Considerations: We used in-game and post-game
+is reached, or when the Drawer deems a guess to be correct.                                          text filters to eliminate irrelevant content (e.g. chat-style
+                                                                                                     content such as ‘Hi/Hello/lol’). We used text-based filters to
+3.2. Data Collection
+                                                                                                     remove abusive or inappropriate content in guesses, ensur-
+The Sketchtopia Web App captures detailed, real-time inter-                                          ing a safe and respectful environment. We also conducted
+actions to emulate the Pictionary experience (see Supplemen-                                         manual inspections to identify and address any game rule
+tary video). Data collection involves two phases: Participant                                        violations.
+Onboarding, where players receive instructions and provide
+demographic details (age, dexterity), and Gameplay Record-                                           3.4. Dataset Analysis
+ing, which logs time-stamped actions, including drawing                                             We analyze Sketchtopia across four key dimensions: global
+strokes, iconic feedback, and guesses. Table 3 provides stor-                                       game statistics, session-level performance, player-level in-
+age formats for collected data. Our dataset supports analysis                                       sights, and temporal dynamics, revealing gameplay factors
+of both gameplay dynamics and player behavior. Our ethi-                                            that influence success, player behavior, and communication
+cal protocols ensure anonymized data collection, informed                                           strategies.
+consent, and content moderation for privacy and quality.                                            Global game statistics: Our dataset includes 916 players
+                                                                                                    (ages 15–60, avg. 26.6), with 20K sessions totaling 263K
+3.3. Dataset Information
+                                                                                                    strokes, 10K erases, 16.3K highlights, 56K guesses, and
+Target Words: Drawers illustrate words from a pool of 200                                           19.4K feedback events. With an 89% success rate, sessions
+terms, ranging from abstract nouns to verbs, covering var-                                          averaged 13 strokes, 2.83 guesses, 0.82 highlights and 1
+ious difficulty levels. Player Information: Demographics                                            feedback event.
+such as age, profession, and dexterity are collected to ana-                                        Session-level: Success rates varied by target word types,
+lyze gameplay strategies and behavior, ensuring fairness and                                        with nouns and verbs showing higher success compared to
+diversity. We also collected 800 human-AI sessions, where                                           abstract nouns and adjectives due to their complexity. As
+players unknowingly interacted with AI agents, allowing                                             illustrated in Fig. 2, sessions for high-success words often
+
+
+
+                                                                                                  18178
+      Outcome          DF      GF     DF+GF      No-FB                their primary actions (drawing or guessing) but also iconic
+                                                                      feedback ( , , ).
+      successful    52.33     0.88       1.59     42.51
+                                                                         To meet these requirements, we organize the agent design
+      failure        1.68     0.18       0.09      1.59
+                                                                      into a two-level module hierarchy (see Fig. 4). At the top
+                                                                      level, the ACTION D ECIDER module manages global action
+Table 4. Games categorized across feedback type and outcome.
+                                                                      timing (‘when’) and selection (‘what’). The lower level com-
+Numbers represent the percentage of games in each category (out-
+come or presence of iconic feedback).
+                                                                      prises specialized Drawer and Guesser modules (D RAW B OT
+                                                                      and G UESS B OT), which handle role-specific tasks. The fol-
+                                                                      lowing sections detail the architecture, decision-making pro-
+display clear peaks where drawer actions precede guesses,             cesses, and interaction mechanisms of each module within
+indicating early sketch clarity. Conversely, harder words             this hierarchy.
+show flatter distributions, suggesting shifts in strategies or
+communication challenges. Peaks in the distribution indicate          4.1. ActionDecider Module
+moments where new strategies or ideas emerged, correlating            The ACTION D ECIDER module serves as a lightweight con-
+with challenging words. An analysis of success rates across           troller, continuously monitoring game states to decide when
+target words and parts of speech (POS) revealed notable               agents should asynchronously initiate actions. We describe
+variability – Nouns (92.6%), Verbs (84.2%), and Adjec-                its setup for the Drawer (see Fig. 5). In the first stage, the
+tives (79.1%). Among nouns, Abstract Nouns (85%) are the              module processes multimodal game data streams: guesses
+least successful, while food/sports categories are the most.          are encoded using a Text Encoder [54], canvas strokes via
+Abstract nouns often require more complex and detailed                a Vision Encoder [54], and iconic feedback through a Feed
+sketches. Additionally, adjectives (e.g., hard, hollow) which         Forward Network (FFN). These embeddings are cached,
+describe nouns are particularly challenging to convey since           with only the latest content appended. A 1 × 1 convo-
+many objects can possess such properties.                             lution is applied to the guess, canvas, and feedback em-
+Player-level insights: At the player level, we identified dis-        beddings to obtain aggregated vector representations. For
+tinct skills for Drawers and Guessers. Players were slightly          the Drawer, a vector for the Target Word is also included.
+more successful as Guessers (14%) than Drawers (9%), yet              These are concatenated into a Game State Vector. In the
+77% performed equally well in both roles, emphasizing the             second stage, the Game State Vector is passed through
+shared nature of cooperative gameplay. Categorizing games             a ‘Response’ FFN, which determines the Drawer’s ac-
+by feedback and outcome (see Table 4) shows that feedback             tion: Wake up the Drawer, Generate Feedback,
+plays a role in game results. Games that only had drawer              or Do Nothing (wait). If Generate Feedback is se-
+feedback had higher success rates, highlighting its impor-            lected, a ‘Feedback’ FFN produces specific feedback ( , )
+tance in guiding Guessers effectively.                                for the Guesser.
+Game Dynamics: To understand gameplay evolution, we                       The Guesser agent follows a similar design but excludes
+analyzed action trajectories using CLIP embeddings [38]               the Target Word. Here, the wakeup action type is routed
+to measure similarity between sketches, guesses, and target           to G UESS B OT, and feedback actions correspond to the
+words. As shown in Figure 3, Drawers refine their sketches            Guesser’s iconic feedback ( ).
+over time, while Guessers reactively adjust guesses. Success-
+ful games show a convergence pattern where sketches and               4.2. Drawer Agent (D RAW B OT)
+guesses align closely with the target, demonstrating effective
+                                                                      The primary task of D RAW B OT is to visually convey the tar-
+cooperative communication. This game flow analysis cap-
+                                                                      get word through sequential actions: (i) incrementally draw
+tures how players’ strategies adapt dynamically throughout
+                                                                      freehand strokes to depict the target word, (ii) update the
+the session.
+                                                                      canvas (e.g., erase using the eraser-icon) based on guesses
+                                                                      and feedback ( ) from the Guesser, and (iii) generate ges-
+4. Agents
+                                                                      tural feedback ( , ) based on the semantic proximity of
+Our goal is to design player agents that emulate human-like,          guesses to target word. D RAW B OT is built on a fine-tuned
+responsive gameplay, free from rigid turn-based limitations           Stable Diffusion model [39], tailored to the game’s sketch
+and capable of multimodal interactions. Beyond deciding               style. Its architecture extends a Text-to-Image (T2I) Dif-
+‘what’ action to perform (e.g., a Drawer’s stroke), agents            fusion Model [39] with ControlNet-inspired adapters [56],
+must also determine ‘when’ to act (e.g., when a Guesser               allowing it to condition sketch generation on multimodal
+should output a guess). The design should have the flexibility        inputs such as canvas state, guess history, and game time
+to perform a "no-op" (i.e., no immediate action in response           (see Fig. 6). Each adapter module provides conditioning
+to another player’s input, allowing the Guesser to wait for           based on different input modalities (see Fig. 6):
+more strokes). Additionally, agents must support not only             • Canvas State Adapter: A convolutional layer encodes the
+
+
+
+                                                                   18179
+Figure 3. Game Flow Analysis: (Sec. 3.4) Each line plot represents a game session. The points on each plot represent CLIP embeddings [38]
+of canvas or a guess word. The x-axis represents time, y-axis represents normalized distance of these embeddings to the target word (top-left
+of each panel - blue (easy) and red (hard)). The final canvas for each session is shown. Line plots for paired drawer and guesser have the
+same color. ✓denotes a successful guess and associated canvas, ✗ represents an unsuccessful session.
+
+
+
+
+Figure 4. Pictionary Agent Framework: The top-level (ActionDe-
+cider) decides action type and timing and delegates to 2nd level in
+the hierarchy which perform the individual tasks. Our hierarchical
+design enables delegation and asynchronous communication. Refer
+to Sec. 4 for details.
+
+                                                                         Figure 5. Schematic Diagram of the ActionDecider Module for
+  current visual state of the canvas (at t = t1 ). The result            decision timing and action selection. Refer Sec. 4.1.
+  is processed by ControlNet’s edge detection layer [56].
+  This adapter modulates sketch generation by incorporating
+  recent updates, ensuring continuity in the drawing process.              gency in line with the game’s progress.
+• Guess Adapter: Encodes the history of guesses, allowing                   We modify the default T2I Adapter [33] to accommodate
+  the agent to adjust its drawings according to the Guesser’s            non-visual modalities as input. Overall, these adapters en-
+  proximity to the target.                                               able D RAW B OT to generate incremental strokes rather than
+• Time Adapter: A time encoder that regulates the game’s                 complete images, producing residual updates to the canvas
+  pacing and drawing progression, creating a sense of ur-                (see Fig. 6, t = t2 ), thereby maintaining continuity while
+
+
+
+                                                                      18180
+                                                                         (CLIP) to retrieve ‘k‘ similar sessions from the database,
+                                                                         and (ii) applying rule-based filtering based on similarity
+                                                                         scores, guess timings and user feedback to refine the results.
+                                                                         This filtering discards irrelevant sessions, for example, by
+                                                                         rejecting matches where the timing deviates significantly
+                                                                         from the current session. The final output is derived from
+                                                                         the best-matched session’s guesses, producing the selected
+                                                                         guess (g, t) as shown in Fig. 7.
+                                                                            A key design goal of G UESS B OT is to emulate human
+                                                                         gameplay, including natural errors in guessing. For example,
+                                                                         human players often overlook spelling errors (e.g., “spyder",
+                                                                         see Fig. 3) during immersive gameplay. Our retrieval-based
+                                                                         approach inherently accommodates these human-like quirks,
+                                                                         enhancing the realism of the agent’s responses.
+Figure 6. Drawer Agent (DrawBot) Architecture: The top left
+blue box shows the current state of the canvas. The pink mod-            4.4. Implementation Details
+ule illustrates the primary Text-to-image-based generation module,
+which processes the target word (e.g., ‘toothbrush’) to produce          Canvas strokes (SVG) are thickened by a factor of 3 and
+strokes. The green module represents additional conditioning in-         rendered as 224 × 224 images for processing by agents.
+puts — such as prior guesses and current time — that guide the           Action Decider: By default, agents remain inactive unless
+generative process, enabling the agent to create iterative strokes       triggered by a ‘Wake-up’ signal from their Action Decider
+towards a recognizable sketch. The bottom right orange box shows         (see Fig. 4, Fig. 5). Canvas states are captured every 3
+that conditioning outputs are passed to the encoder of the T2I gen-      seconds, forming the Drawing History. For text encoding
+erator. SD stands for Stable Diffusion (A T2I Model)                     (target words, guess history), we use a pre-trained CLIP text
+                                                                         encoder [38] (TE), while the vision encoder handles the
+                                                                         canvas history (VE). Each FFN is a 3-layer MLP. Every
+                                                                         3 seconds, the Action Decider processes its accumulated
+                                                                         inputs and outputs actions.
+                                                                         DrawBot: The canvas is processed using ControlNet [56]
+                                                                         with StableDiffusion-1.5 [39] as the T2I generator (Fig. 6).
+                                                                         The T2I Adapter is modified to handle non-visual inputs:
+                                                                         each guess is CLIP-encoded and combined with its times-
+                                                                         tamp to form a 512 × 2 × ng representation, which is inte-
+                                                                         grated into the T2I Generator’s U-Net [33]. The generator
+Figure 7. Schematic Diagram of the Guesser Agent’s Retrieval-            is fine-tuned on Sketchtopia sketches using LoRA [18] to
+Based Guessing Framework (Sec. 4.3).                                     output incremental strokes (residual images). We optimize
+                                                                         the adapters in stages: first training ControlNet, then the
+                                                                         T2I Adapters while freezing ControlNet, and finally fine-
+dynamically responding to the evolving game state.                       tuning all components together. The agent is trained by
+                                                                         breaking game sessions into fixed time intervals and con-
+4.3. Guesser Agent (G UESS B OT)
+                                                                         ditioning outputs on canvas state, guesses, and timestamps,
+The Guesser Agent (G UESS B OT) generates guesses based                  allowing for adaptive sketching based on all input modalities.
+on the canvas content and multimodal cues, aiming to iden-               The residual image output by T2I Generator is converted to
+tify the hidden target word. Given the limited dataset size,             its SVG representation using virtual sketching [32], before
+G UESS B OT employs a retrieval-based approach. When                     being added to the canvas.
+G UESS B OT receives a ‘Wake-up‘ signal from the ACTION -                GuessBot: A vector database of canvas embeddings (using
+D ECIDER, it encodes the current canvas state Ct (see Fig. 7)            CLIP ViT-B/32) is built with metadata (guess and times-
+and uses Approximate Nearest Neighbor (ANN) search to                    tamp) for fast retrieval using Annoy [44], an approximate
+compare it with historical game sessions. This strategy en-              nearest-neighbor retriever. Upon receiving a ‘Wake-Up’ sig-
+ables the agent to utilize past gameplay data, applying rule-            nal, G UESS B OT encodes the current canvas eCt (see Fig. 7)
+based criteria to generate guesses aligned with the current              at current time t, and retrieves the top 10 matches within a
+game context.                                                            time window [t − δ, t + δ], where δ = 6. Among these, we
+    The retrieval-based process involves two steps: (i) en-              select the match closest to the query by cosine similarity and
+coding the canvas content using a vision foundation model                output the corresponding guess word.
+
+
+
+                                                                      18181
+Agent Orchestration: All agents are deployed as microser-
+vices communicating with the Pictionary WebApp via API
+calls. Participants are paired randomly, with a 15% chance of
+getting paired with an agent. During gameplay, the WebApp
+sends relevant data to the ActionDecider (Sec. 4.1), which
+delegates tasks to draw or feedback as needed.
+
+5. Metrics for Benchmarking Agents
+We evaluate agents (human-only games and mixed human-
+agent) in terms of their collaborative success, their respon-
+siveness to feedback, and the similarity of their timing pat-
+terns to human counterparts.
+Collaborative Game Success: In goal-oriented games, the
+primary measure is whether Drawer and Guesser agents can
+effectively collaborate to identify the target word. Metrics
+include Win Rate (WR): The proportion of games where
+the target word is guessed correctly, serving as a baseline
+                                                                     Figure 8. Qualitative comparison between human and agent
+measure of collaborative success [8]; Soft Win Rate (SWR):           game outcomes: The figure shows the final canvas and the final
+Extends Win Rate by considering synonyms of target word,             guess for select target words (fishing, length, loud). Human
+capturing near-success scenarios where agents were close to          outputs are in purple and agent outputs are in blue. Successful
+the correct answer [8, 41];                                          games are with green background and unsuccessful ones in red.
+    Feedback Responsiveness Score (FRS): measures the ex-
+tent to which the Guesser adjusts its guesses in response to
+Drawer feedback. After receiving        or     feedback, if the      6. Results
+guesser’s next guess is semantically closer to the target word
+than the guess immediately preceding the feedback, such an           To benchmark our agents, we carefully choose a represen-
+occurrence is termed a responsive guess. In a game session,          tative evaluation set of game sessions grouped by Part of
+let the count of such occurrences be s, and the Drawer takes         Speech and compare the performance of humans and agents
+p       and n     actions. FRS for that session is defined as        on this set. In general, the metric values for humans act
+  s                                                                  as ground truth or desirable range, which the agent should
+p+n   . The resulting numbers are averaged across sessions to
+obtain the final metric.                                             achieve. We obtain 800 sessions to be used for testing. The
+    Asynchronous Action Overlap (AAO): This is a session-            numbers mentioned in Tab. 5 for HH (Human-Human) and
+level measure and characterizes the degree to which agents           HA (Human-Agent) are both computed on this set.
+act asynchronously. Suppose a Guesser action’s timestamp             Collaborative Game Success: Across games, agents had a
+overlaps with the duration of a Drawer action (e.g. sketching,       68% success rate,. The win rate for G UESS B OT is slightly
+erasing) within a session. Let the count of all occurrences          lesser than the human counterpart (85%). However, D RAW-
+be o, and let the total number of Guesser actions be g. AAO          B OT’s win rate is 51%, which is markedly smaller. The
+for the session is defined as AAO = go . Note that a sequen-         Drawer agent’s bad performance is mainly due to adjec-
+tial turn-based interaction between agents would have an             tives (30%) and verbs (56%). It performs reasonably well
+AAO value of 0, while a purely random and uncoordinated              on most nouns (74%). The primary reason for bad per-
+interaction would have a value of 100.                               formance on adjectives is that there is no direct object
+    Multimodal Action Timing Similarity (MATS): For a given          (e.g. car,bus,icecream) associated with adjectives.
+target word, suppose the sequence of human Guesser’s guess           Most vision foundation models are trained on objects rather
+timestamps across all sessions be TgH , and a similar se-            than metaphorical concepts which encode attributes (e.g.
+quence for G UESS B OT be TgA . We define a guess distance           hard/soft, length, hollow and loud) which may be associated
+dguess between these two sequences as the Jensen-Shannon             with multiple objects. Such models need detailed prompts to
+divergence [28] between their Kernel Density estimates, i.e.         invoke the relationship and properties of objects.
+dguess =J ENSEN -S HANNON{KDE(TgH ),KDE(TgA )}. The                  Qualitative analysis: Many interesting patterns can be ob-
+average dguess across all target words forms the MATS met-           served in the performance and response patterns of human-
+ric for G UESS B OT. A similar exercise for D RAW B OT’s ac-         human and human-agent games – see Fig. 8. Compared
+tions, where the timestamp of the stroke duration’s midpoint         to human counterparts, D RAW B OT’s sketches have greater
+is used, provides the MATS score for D RAW B OT. Detailed            symmetry, with clean stroke lines. Unlike typical generative
+definitions for the metrics are provided in the Supplementary.       model outputs, which tend to have a ‘synthetic’ appearance,
+
+
+
+                                                                  18182
+training on Sketchtopia’s data induces a human-like jitter            Models          Game Success       Feedback Responsiveness   Interaction Dynamics
+                                                                                    Win ↑   Soft Win ↑           FRS ↑             AAO      MATS ↓
+in the generated strokes of D RAW B OT. G UESS B OT’s final
+                                                                      D RAW B OT    51.6      52.4                  -              0.21       0.39
+responses seem human-like for the corresponding canvas                G UESS B OT   81.7      86.0                46%              0.17       0.27
+contents, even when the game outcome is a failure. This is            Human         85.5      93.4                40%              0.29       0.00
+
+consistent with the agent’s retrieval-based design. Additional
+examples can be found in Supplementary.                              Table 5. Benchmarking humans and agents via custom-designed
+Feedback Responsiveness: The FRS scores for Human and                metrics (Sec. 5). FRS: Feedback Responsiveness Score; AAO:
+                                                                     Asynchronous Action Overlap; MATS: Multimodal Action Timing
+G UESS B OT are similar (Tab. 5), implying that the agent’s
+                                                                     Similarity.
+ability to adapt its response to feedback is similar to human
+counterparts. Here, the Guesser Agent’s ActionDecider also
+plays a key role in ‘waking up’ G UESS B OT at the right time
+in response to Drawer feedback.
+Characterizing Interaction Dynamics: Similar to FRS, the             rich feedback signals, our collection captures realistic game-
+AAO scores of agents are comparable to humans, indicating            play data with natural human interactions, far beyond what
+comparable levels of asynchronous communication. How-                existing datasets offer. Sketchtopia is not just about isolated
+ever, G UESS B OT has a lower AAO score. This is in line with        sketches – it incorporates iconic feedback and dynamic in-
+a Guesser’s tendency to wait passively for enough strokes            teractions between players, all captured using a robust game
+to accumulate on the canvas before guessing. The MATS                interface that seamlessly supports both human-human and
+score measures the agent’s action pacing compared to hu-             human-agent gameplay. This versatility allows us to explore
+mans. Therefore, it is a proxy measure for ActionDecider’s           interactions at a depth previously unattainable, establishing
+performance due to the latter’s role as a key asynchronous           a new benchmark for multimodal AI systems.
+enabler of actions in each agent. A relatively lower MATS               A standout contribution of our work is the design of first
+score for G UESS B OT suggests that its action pacing is closer      asynchronous communication agents capable of real-time
+to human. Empirically, we observed that feedback distri-             decision-making in multi-modal formats. Our novel agent
+bution for D RAW B OT was markedly different from human,             architectures emphasize responsiveness and speed, enabling
+contributing to its relatively higher MATS score.                    agents to mimic the fluidity of natural human communica-
+VLMs as Guessers: Vision-Language Models (VLMs) [29,                 tion without the constraints of turn-taking. By introducing
+30, 52] have become a popular choice for image-conditioned           innovative metrics such as Asynchronous Action Overlap
+reasoning. In our benchmarking context, VLMs could play              and Feedback Responsiveness Scores, we redefine how to
+a Guesser’s role. However, despite detailed prompts instruct-        evaluate collaborative success and interaction dynamics in
+ing the model to output a guess phrase and despite providing         asynchronous multi-modal communication settings.
+prior guess history, we observed that VLM models tend to
+produce verbose and unhelpful outputs. Examples can be                  Benchmarking our agents against human players demon-
+found in Supplementary. Moreover, the slower response                strates that they can generate human-like actions and re-
+times and synchronized (turn-taking) paradigm of current             sponses. Our results reveal that even state-of-the-art VLMs
+VLMs make them unviable compared to our asynchronous                 lag significantly in handling asynchronous, multimodal com-
+and contextually responsive agents.                                  munication complexities. This establishes Sketchtopia as a
+Limitations: Despite efforts to minimize biases, the dataset         critical benchmark for advancing AI research in this space.
+may still reflect factors such as age, handedness, and cultural      Additionally, our game flow visualizations offer a novel lens
+background, with a predominance of younger, right-handed,            into understanding how agents and humans progress towards
+English-speaking participants from a limited region. This            shared goals, providing insights into the evolution of strate-
+may affect its generalizability to other languages, cultures,        gies and collaborative problem-solving.
+and demographics. While our game interface supports asyn-
+chronous interactions, further testing across diverse groups            Sketchtopia’s applications extend beyond Pictionary. Its
+is needed. Additionally, while Sketchtopia includes iconic           interactive features enable sketch scene editing and collabora-
+feedback as a novelty, it is limited to predefined icons (e.g.       tive whiteboard tools, with potential for live note-taking and
+, , and ). This restricts the analysis of more nuanced and           narration. The dataset’s focus on abstract sketches also sup-
+complex feedback that could occur in natural interactions.           ports cognitive science research into communication strate-
+                                                                     gies. In summary, Sketchtopia provides a valuable resource
+7. Conclusion                                                        for exploring asynchronous, multimodal AI systems and re-
+                                                                     alistic agent-based gameplay. By tackling the complexities
+Sketchtopia enables a scalable framework that pushes the             of real-time, feedback-driven communication, we aim to in-
+boundaries of multimodal goal-driven communication in                spire AI advancements that are more natural, adaptive, and
+asynchronous settings. As the first-ever dataset to include          truly collaborative.
+
+
+
+                                                                  18183
+References                                                                     In Proceedings of the IEEE Conference on Computer Vision
+                                                                               and Pattern Recognition (CVPR), 2018. 2
+ [1] Michael Argyle. The syntaxes of bodily communication.                [12] Markus Eger, Chris Martens, and Marcela Alfaro Cordoba.
+     Linguistics, 11(112):71–92, 1973. 1                                       An intentional ai for hanabi. In 2017 IEEE Conference on
+ [2] Zahra Ashktorab, Q. Vera Liao, Casey Dugan, James John-                   Computational Intelligence and Games (CIG), page 68–75.
+     son, Qian Pan, Wei Zhang, Sadhana Kumaravel, and Murray                   IEEE Press, 2017. 2
+     Campbell. Human-ai collaboration in a cooperative game               [13] Mathias Eitz, James Hays, and Marc Alexa. How do humans
+     setting: Measuring social perception and outcomes. Proc.                  sketch objects? ACM Trans. Graph. (Proc. SIGGRAPH), 31
+     ACM Hum.-Comput. Interact., 4(CSCW2), 2020. 2                             (4):44:1–44:10, 2012. 1, 3
+ [3] Zahra Ashktorab, Casey Dugan, James Johnson, Qian Pan,               [14] Alaaeldin El-Nouby, Shikhar Sharma, Hannes Schulz, Devon
+     Wei Zhang, Sadhana Kumaravel, and Murray Campbell. Ef-                    Hjelm, Layla El Asri, Samira Ebrahimi Kahou, Yoshua Ben-
+     fects of communication directionality and ai agent differences            gio, and Graham W. Taylor. Tell, draw, and repeat: Generating
+     in human-ai interaction. In Proceedings of the 2021 CHI                   and modifying images based on continual linguistic instruc-
+     Conference on Human Factors in Computing Systems, New                     tion. In The IEEE International Conference on Computer
+     York, NY, USA, 2021. Association for Computing Machinery.                 Vision (ICCV), 2019. 2
+     2                                                                    [15] Jiazhan Feng, Qingfeng Sun, Can Xu, Pu Zhao, Yaming Yang,
+ [4] Muhammad Fauzi Bafadal and Humaira Humaira. The use                       Chongyang Tao, Dongyan Zhao, and Qingwei Lin. MMDia-
+     of charades games in teaching vocabulary to the junior high               log: A large-scale multi-turn dialogue dataset towards multi-
+     school students. Linguistics and Elt Journal, 2019. 2                     modal open-domain conversation. In Proceedings of the 61st
+ [5] Nolan Bard, Jakob N. Foerster, Sarath Chandar, Neil Burch,                Annual Meeting of the Association for Computational Lin-
+     Marc Lanctot, H. Francis Song, Emilio Parisotto, Vincent                  guistics (Volume 1: Long Papers), pages 7348–7363, Toronto,
+     Dumoulin, Subhodeep Moitra, Edward Hughes, Iain Dunning,                  Canada, 2023. Association for Computational Linguistics. 2
+     Shibl Mourad, Hugo Larochelle, Marc G. Bellemare, and                [16] Chengying Gao, Qi Liu, Qi Xu, Limin Wang, Jianzhuang Liu,
+     Michael Bowling. The hanabi challenge: A new frontier for                 and Changqing Zou. Sketchycoco: Image generation from
+     ai research. Artificial Intelligence, 280:103216, 2020. 2                 freehand scene sketches. In Proceedings of the IEEE/CVF
+ [6] Fabien Beltrame. Comportement non verbal et situation                     conference on computer vision and pattern recognition, pages
+     d’interaction : Quand la gestuelle des mains revendique un                5174–5183, 2020. 3
+     rôle cognitif de support des représentations pour la résolution      [17] David Ha and Douglas Eck. A neural representation of sketch
+     de problème, 2006. 1                                                      drawings. In ICLR 2018, 2018. 2018. 3
+                                                                          [18] Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-
+ [7] Ayan Kumar Bhunia, Ayan Das, Umar Riaz Muhammad,
+                                                                               Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen.
+     Yongxin Yang, Timothy M. Hospedales, Tao Xiang, Yulia
+                                                                               LoRA: Low-rank adaptation of large language models. In
+     Gryaditskaya, and Yi-Zhe Song. Pixelor: a competitive
+                                                                               International Conference on Learning Representations, 2022.
+     sketching ai agent. so you think you can sketch? ACM Trans.
+                                                                               6
+     Graph., 39(6), 2020. 2
+                                                                          [19] Forrest Huang, Eldon Schoop, David Ha, and John Canny.
+ [8] Christopher Clark, Jordi Salvador, Dustin Schwenk, Der-                   Scones: towards conversational authoring of sketches. In Pro-
+     rick Bonafilia, Mark Yatskar, Eric Kolve, Alvaro Herrasti,                ceedings of the 25th International Conference on Intelligent
+     Jonghyun Choi, Sachin Mehta, Sam Skjonsberg, Carissa                      User Interfaces, page 313–323, New York, NY, USA, 2020.
+     Schoenick, Aaron Sarnat, Hannaneh Hajishirzi, Aniruddha                   Association for Computing Machinery. 2
+     Kembhavi, Oren Etzioni, and Ali Farhadi. Iconary: A                  [20] Kristiina Jokinen. Gaze and gesture activity in communi-
+     pictionary-based game for testing multimodal communication                cation. pages 537–546. Springer, Berlin, Heidelberg, 2009.
+     with drawings and text. In Proceedings of the 2021 Confer-                1
+     ence on Empirical Methods in Natural Language Processing,
+                                                                          [21] Kristiina Jokinen. Non-verbal signals for turn-taking and feed-
+     pages 1864–1886, Online and Punta Cana, Dominican Re-
+                                                                               back. European Language Resources Association (ELRA),
+     public, 2021. Association for Computational Linguistics. 1,
+                                                                               2010. 1
+     2, 7
+                                                                          [22] Kurmanbek Kaiyrbekov and Metin Sezgin. Stroke-based
+ [9] Abhishek Das, Satwik Kottur, Khushi Gupta, Avi Singh,                     sketched symbol reconstruction and segmentation, 2019. 1
+     Deshraj Yadav, Jose M. F. Moura, Devi Parikh, and Dhruv              [23] Jin-Hwa Kim, Nikita Kitaev, Xinlei Chen, Marcus Rohrbach,
+     Batra. Visual dialog. In Proceedings of the IEEE Conference               Byoung-Tak Zhang, Yuandong Tian, Dhruv Batra, and Devi
+     on Computer Vision and Pattern Recognition (CVPR), 2017.                  Parikh. CoDraw: Collaborative drawing as a testbed for
+     2                                                                         grounded goal-driven communication. In Proceedings of the
+[10] A. Das, S. Kottur, J. F. Moura, S. Lee, and D. Batra. Learn-              57th Annual Meeting of the Association for Computational
+     ing cooperative visual dialog agents with deep reinforcement              Linguistics, pages 6495–6513, Florence, Italy, 2019. Associa-
+     learning. In 2017 IEEE International Conference on Com-                   tion for Computational Linguistics. 1, 2
+     puter Vision (ICCV), pages 2970–2979, Los Alamitos, CA,              [24] Yihuai Lan, Zhiqiang Hu, Lei Wang, Yang Wang, Deheng
+     USA, 2017. IEEE Computer Society. 2                                       Ye, Peilin Zhao, Ee-Peng Li m, Hui Xiong, and Hao Wang.
+[11] Abhishek Das, Samyak Datta, Georgia Gkioxari, Stefan Lee,                 Llm-based agent society investigation: Collaboration and
+     Devi Parikh, and Dhruv Batra. Embodied question answering.                confrontation in avalon gameplay, 2024. 2
+
+
+
+
+                                                                       18184
+[25] Zixing Lei, Yiming Zhang, Yuxin Xiong, and Siheng Chen.              [40] Patsorn Sangkloy, Nathan Burnell, Cusuh Ham, and James
+     Emergent communication in interactive sketch question an-                 Hays. The sketchy database: Learning to retrieve badly drawn
+     swering. In Proceedings of the 37th International Conference              bunnies. ACM Trans. Graph., 35(4), 2016. 1, 3
+     on Neural Information Processing Systems, Red Hook, NY,              [41] Ravi Kiran Sarvadevabhatla, Shiv Surya, Trisha Mittal, and
+     USA, 2023. Curran Associates Inc. 2                                       R. Venkatesh Babu. Pictionary-style word guessing on hand-
+[26] Lei Li, Hongbo Fu, and Chiew-Lan Tai. Fast sketch segmen-                 drawn object sketches: Dataset, analysis and deep network
+     tation and labeling with deep learning, 2018. 1                           models. IEEE Transactions on Pattern Analysis and Machine
+[27] Tian Liang, Zhiwei He, Jen tse Huang, Wenxuan Wang, Wenx-                 Intelligence, 42(1):221–231, 2020. 1, 2, 3, 7
+     iang Jiao, Rui Wang, Yujiu Yang, Zhaopeng Tu, Shuming Shi,           [42] SeungWon Seo, Junhyeok Lee, SeongRae Noh, and
+     and Xing Wang. Leveraging word guessing games to assess                   HyeongYeop Kang. Llm-based cooperative agents using
+     the intelligence of large language models, 2023. 2                        information relevance and plan validation, 2024. 2
+[28] Jian Lin. Divergence measures based on the shannon entropy.          [43] Chen Shen. Nonverbal communication in intercultural com-
+     IEEE Transactions on Information Theory, 37(1):145–151,                   munication: A case study of telling lies. Frontiers in Educa-
+     1991. 7                                                                   tional Research, 6(13), 2023. 1
+[29] Haotian Liu, Chunyuan Li, Yuheng Li, and Yong Jae Lee.               [44] Spotify.     Annoy: Approximate nearest neighbors in
+     Improved baselines with visual instruction tuning, 2023. 8                c++/python, n.d. Computer software. 6
+[30] Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee.             [45] Alessandro Suglia, Ioannis Konstas, Andrea Vanzo, Emanuele
+     Visual instruction tuning. In Advances in Neural Information              Bastianelli, Desmond Elliott, Stella Frank, and Oliver Lemon.
+     Processing Systems, pages 34892–34916. Curran Associates,                 CompGuessWhat?!: A multi-task evaluation framework for
+     Inc., 2023. 8                                                             grounded language learning. In Proceedings of the 58th
+[31] Shuo Liu, Kaining Ying, Hao Zhang, Yue Yang, Yuqi Lin,                    Annual Meeting of the Association for Computational Lin-
+     Tianle Zhang, Chuanhao Li, Yu Qiao, Ping Luo, Wenqi Shao,                 guistics, pages 7625–7641, Online, 2020. Association for
+     and Kaipeng Zhang. Convbench: A multi-turn conversation                   Computational Linguistics. 2
+     evaluation benchmark with hierarchical capability for large          [46] Alessandro Suglia, Antonio Vergari, Ioannis Konstas, Yonatan
+     vision-language models, 2024. 3                                           Bisk, Emanuele Bastianelli, Andrea Vanzo, and Oliver Lemon.
+[32] Haoran Mo, Edgar Simo-Serra, Chengying Gao, Changqing                     Imagining grounded conceptual representations from percep-
+     Zou, and Ruomei Wang. General virtual sketching framework                 tual information in situated guessing games. In Proceedings
+     for vector line art. ACM Transactions on Graphics (TOG),                  of the 28th International Conference on Computational Lin-
+     40:1 – 14, 2021. 6                                                        guistics, pages 1090–1102, Barcelona, Spain (Online), 2020.
+[33] Chong Mou, Xintao Wang, Liangbin Xie, Jing Zhang, Zhon-                   International Committee on Computational Linguistics. 2
+     gang Qi, Ying Shan, and Xiaohu Qie. T2i-adapter: Learning            [47] F. Wang, S. Lin, H. Wu, H. Li, R. Wang, X. Luo, and X. He.
+     adapters to dig out more controllable ability for text-to-image           Spfusionnet: Sketch segmentation using multi-modal data
+     diffusion models. ArXiv, abs/2302.08453, 2023. 5, 6                       fusion. In 2019 IEEE International Conference on Multimedia
+[34] Xu Pan and Odelia Schwartz. Multimodal ai needs active                    and Expo (ICME), pages 1654–1659, 2019. 1
+     human interaction. Nature Human Behaviour, 2024. 1                   [48] Haohan Wang, Songwei Ge, Zachary Lipton, and Eric P
+[35] Deepika Phutela. The importance of non-verbal communica-                  Xing. Learning robust global representations by penalizing
+     tion, 2016. 1                                                             local predictive power. In Advances in Neural Information
+[36] Yonggang Qi and Zheng-Hua Tan. Sketchsegnet+: An end-to-                  Processing Systems. Curran Associates, Inc., 2019. 3
+     end learning of rnn for multi-class sketch semantic segmenta-        [49] Wenhai Wang, Enze Xie, Xiaoge Song, Yuhang Zang, Wenjia
+     tion. IEEE Access, 7:102717–102726, 2019. 1                               Wang, Tong Lu, Gang Yu, and Chunhua Shen. Efficient and
+[37] Shuwen Qiu, Sirui Xie, Lifeng Fan, Tao Gao, Jungseock                     accurate arbitrary-shaped text detection with pixel aggrega-
+     Joo, Song-Chun Zhu, and Yixin Zhu. Emergent graphical                     tion network, 2020. 1
+     conventions in a visual communication game. In Advances in           [50] Yuzhuang Xu, Shuo Wang, Peng Li, Fuwen Luo, Xiaolong
+     Neural Information Processing Systems, pages 13119–13131.                 Wang, Weidong Liu, and Yang Liu. Exploring large language
+     Curran Associates, Inc., 2022. 2                                          models for communication games: An empirical study on
+[38] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya                        werewolf. arXiv preprint arXiv:2309.04658, 2023. 2
+     Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry,                [51] Lumin Yang, Jiajie Zhuang, Hongbo Fu, Kun Zhou, and
+     Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen                       Youyi Zheng. Sketchgcn: Semantic sketch segmentation with
+     Krueger, and Ilya Sutskever. Learning transferable visual                 graph convolutional networks, 2020. 1
+     models from natural language supervision. In Proceedings             [52] Yuan Yao, Tianyu Yu, Ao Zhang, Chongyi Wang, Junbo Cui,
+     of the 38th International Conference on Machine Learning,                 Hongji Zhu, Tianchi Cai, Haoyu Li, Weilin Zhao, Zhihui
+     ICML 2021, 18-24 July 2021, Virtual Event, pages 8748–8763.               He, Qianyu Chen, Huarong Zhou, Zhensheng Zou, Haoye
+     PMLR, 2021. 4, 5, 6                                                       Zhang, Shengding Hu, Zhi Zheng, Jie Zhou, Jie Cai, Xu Han,
+[39] Robin Rombach, Andreas Blattmann, Dominik Lorenz,                         Guoyang Zeng, Dahai Li, Zhiyuan Liu, and Maosong Sun.
+     Patrick Esser, and Björn Ommer. High-resolution image                     Minicpm-v: A gpt-4v level mllm on your phone, 2024. 8
+     synthesis with latent diffusion models. arXiv preprint               [53] Qian Yu, Feng Liu, Yi-Zhe Song, Tao Xiang, Timothy M.
+     arXiv:2112.10752, 2022. 4, 6                                              Hospedales, and Chen-Change Loy. Sketch me that shoe. In
+
+
+
+
+                                                                       18185
+     Proceedings of the IEEE Conference on Computer Vision and
+     Pattern Recognition (CVPR), 2016. 1, 3
+[54] Xiaohua Zhai, Basil Mustafa, Alexander Kolesnikov, and
+     Lucas Beyer. Sigmoid loss for language image pre-training.
+     2023 IEEE/CVF International Conference on Computer Vi-
+     sion (ICCV), pages 11941–11952, 2023. 4
+[55] Hua Zhang, Si Liu, Changqing Zhang, Wenqi Ren, Rui Wang,
+     and Xiaochun Cao. Sketchnet: Sketch classification with web
+     images. In 2016 IEEE Conference on Computer Vision and
+     Pattern Recognition (CVPR), pages 1105–1113, 2016. 3
+[56] Lvmin Zhang, Anyi Rao, and Maneesh Agrawala. Adding
+     conditional control to text-to-image diffusion models. arXiv
+     preprint arXiv:2302.05543, 2023. 4, 5, 6
+[57] Changqing Zou, Qian Yu, Ruofei Du, Haoran Mo, Yi-Zhe
+     Song, Tao Xiang, Chengying Gao, Baoquan Chen, and Hao
+     Zhang. Sketchyscene: Richly-annotated scene sketches. In
+     ECCV, pages 438–454. Springer International Publishing,
+     2018. 3
+
+
+
+
+                                                                    18186
+

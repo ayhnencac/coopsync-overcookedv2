@@ -1,0 +1,963 @@
+                                                             Emergent Graphical Conventions in
+                                                              a Visual Communication Game
+
+
+                                                                    Shuwen Qiu?,1 , Sirui Xie?,1 , Lifeng Fan2 ,
+                                                            Tao Gao , Jungseock Joo3 , Song-Chun Zhu1,2,4,5 , Yixin Zhu5
+                                                                       3,4
+
+
+                                                                             1
+                                                                        Department of Computer Science, UCLA
+
+
+
+
+arXiv:2111.14210v4 [cs.CL] 23 Feb 2023
+                                                                2
+                                                               Beijing Institute for General Artificial Intelligence (BIGAI)
+                                                      3
+                                                        Department of Communication, UCLA 4 Department of Statistics, UCLA
+                                                                5
+                                                                  Institute for Artificial Intelligence, Peking University
+
+                                             https://sites.google.com/view/emergent-graphical-conventions
+
+                                                                                        Abstract
+                                                    Humans communicate with graphical sketches apart from symbolic languages (Fay
+                                                    et al., 2014). Primarily focusing on the latter, recent studies of emergent communi-
+                                                    cation (Lazaridou and Baroni, 2020) overlook the sketches; they do not account for
+                                                    the evolution process through which symbolic sign systems emerge in the trade-off
+                                                    between iconicity and symbolicity. In this work, we take the very first step to
+                                                    model and simulate this process via two neural agents playing a visual communica-
+                                                    tion game; the sender communicates with the receiver by sketching on a canvas.
+                                                    We devise a novel reinforcement learning method such that agents are evolved
+                                                    jointly towards successful communication and abstract graphical conventions. To in-
+                                                    spect the emerged conventions, we define three fundamental properties—iconicity,
+                                                    symbolicity, and semanticity—and design evaluation methods accordingly. Our
+                                                    experimental results under different controls are consistent with the observation in
+                                                    studies of human graphical conventions (Hawkins et al., 2019; Fay et al., 2010).
+                                                    Of note, we find that evolved sketches can preserve the continuum of semantics
+                                                    (Mikolov et al., 2013) under proper environmental pressures. More interestingly,
+                                                    co-evolved agents can switch between conventionalized and iconic communication
+                                                    based on their familiarity with referents. We hope the present research can pave the
+                                                    path for studying emergent communication with the modality of sketches.
+
+
+                                         1   Introduction
+                                         Communication problem naturally arises when traveling in a foreign country where you do not speak
+                                         the native language, which necessitates exploring non-linguistic means of communication, such
+                                         as drawings. Due to its iconic nature (i.e., perceptual resemblance to or natural association with
+                                         the referent), drawings serve as a powerful tool to communicate concepts transcending language
+                                         barriers (Fay et al., 2014). In fact, we humans started to use drawings to convey messages dating
+                                         back to 40,000–60,000 years ago (Hoffmann et al., 2018; Hawkins et al., 2019). Some cognitive
+                                         science studies hypothesize a transition from sketch-based communication before the formation of
+                                         sign systems and provide evidence that iconic signs can gradually become symbolic through repeated
+                                         communication (Fay et al., 2014). In contrast to icons, symbols are special forms bearing arbitrary
+                                         relations to the referents. Fig. 1 describes a typical scenario of such phenomena: Alice (in green)
+                                         uses a sketch to communicate the concept “rooster” to Bob (in yellow). Initially, they need to ground
+                                         the sketch to the referent. Later, details of the visual concept, such as strokes of the head and body,
+                                         are gradually abstracted away, leaving only the most salient part, the crown. The iconicity in the
+                                         communicated sketch drops while the symbolicity rises.
+                                             ?
+                                                 indicates equal contribution.
+
+                                         36th Conference on Neural Information Processing Systems (NeurIPS 2022).
+               Round I                               Round II                               Round III
+
+
+
+                                                                      ？   …                                     ！
+
+
+
+
+Figure 1: An example of the visual communication game. In an iterative sketch communication game
+(Hawkins et al., 2019), players first need to ground sketches to referents. The drawer (Alice) gradually simplifies
+the drawing but keeps the most salient parts of the target concept (rooster crown). This evolution process enables
+the viewer (Bob) to promptly distinguish the target (rooster) from distractors (bird, cup, rabbit, and sheep).
+
+While models of emerging communication protocols has attracted attention (Lazaridou et al., 2017;
+Cao et al., 2018; Evtimova et al., 2018; Havrylov and Titov, 2017; Lazaridou et al., 2018; Lazaridou
+and Baroni, 2020; Mordatch and Abbeel, 2018; Ren et al., 2020; Eccles et al., 2019; Graesser et al.,
+2019), the initial and primary communication medium is presumed and limited to be symbolic rather
+than iconic. By simulating a multi-agent referential game, prior work seeks for the environmental
+driving forces behind the emergence of effective communications. In a typical setup of referential
+games, two agents play similar roles as in the above Alice-Bob example but share a primitive set
+of arbitrary tokens (i.e., the vocabulary). Using these tokens, an agent (the sender) attempts to
+communicate a message to another agent (the receiver). A communication convention emerges when
+two agents successfully communicate by associating visual concepts in the images with tokens in
+the pre-selected vocabulary. Though this line of work has probed into some linguistic properties of
+the established communication conventions (Lazaridou et al., 2017; 2018; Ren et al., 2020), some
+intriguing questions remain open: How do agents make a trade-off between iconicity and symbolicity
+to emerge symbolic sign systems?
+In this work, we present the very first step of modeling and simulating the evolution process of
+graphical conventions (Hawkins et al., 2019), a two-participant communication convention whose
+medium is drawings in an abstract form. Specifically, we consider our contributions in three folds:
+First, we model a multi-agent visual communication game and propose a learning framework,
+wherein the sender and the receiver evolve jointly. This visual communication game is an alternating
+sequential decision-making process, in which the sender generates a sequence of strokes step by step,
+terminated by the receiver. In contrast to discretized tokens in prior work, strokes can be continuously
+parametrized (Ha and Eck, 2018; Huang et al., 2019) such that the derivatives of learning objectives
+can be more effectively back-propagated through communication channels (Foerster et al., 2016).
+We further derive a novel training surrogate for multi-agent reinforcement learning based on a
+joint value function and the eligibility trace method (Sutton and Barto, 2018). This differs from
+the REINFORCE-based surrogate in prior works on early-terminable sequential communication
+(Cao et al., 2018; Evtimova et al., 2018) and the TD learning method in the literature of multi-agent
+turn-taking games, wherein each agent has its own value function and has to model the value of
+others (Wen et al., 2019). In experiments, we empirically demonstrate that our integration of function
+approximation and Monte Carlo sampling facilitates the agents’ awareness of the correlation between
+complex and simple sketches, thereby enabling a smooth abstraction process.
+Second, we define essential properties in studying evolved sketches. Specifically, we define iconicity
+(Fay et al., 2014) as the drawings exhibiting high visual resemblance to the corresponding images,
+such that they are proximal to the latter when measured on the high-level embedding of a general-
+purpose visual system; we define symbolicity (Fay et al., 2018) as these drawings being consistently
+separable in the high-level visual embedding, which facilitates new communication participants to
+easily distinguish between categories without grounding them to referents; and we define semanticity
+(Harispe et al., 2015) as the topography of the high-level embedding space of the drawings being
+strongly correlated to that of images, such that semantically similar instances and categories lie close
+to each other in the embedding space. Of note, this is not the only way to define these cognitive
+concepts; we intend to align readers on critical concepts in our work.
+Third, we present a suite of quantitative and qualitative methods to evaluate the emergent graphical
+conventions based on the above carefully defined iconicity, symbolicity, and semanticity. This is
+necessary because a high communication rate does not imply good representations (Bouchacourt
+and Baroni, 2018). The graphical nature of the communication medium mandates us to repurpose
+
+
+                                                        2
+representation learning metrics rather than adopt linguistic metrics in emergent symbolic commu-
+nication. We evaluate the contribution of different environmental drivers, early decision, sender’s
+update, and sequential communication, to the three properties of the emergent conventions. Critically,
+the empirical results assessed on our metrics align well with our prediction based on the findings of
+human graphical conventions (Fay et al., 2010; Hawkins et al., 2019), justifying our environment,
+model, and evaluation. One of these setups emerges conventions where the three properties are
+consistent with our expectation of a sign system. Particularly, we find two inspiring phenomena:
+(i) Evolved sketches from semantically similar classes are perceptually more similar to each other
+than those falling into different superclasses. (ii) To communicate concepts not included in their
+established conventions, evolved agents can return to more iconic communications as we humans do.
+We hope our work sheds light on emergent communication in the modality of sketches and facilitates
+the study of cognitive evolutionary theories of pictographic sign systems.
+
+2   Related work
+Learning to sketch Ha and Eck (2018) begin the endeavor of teaching modern neural models to
+sketch stroke by stroke. However, generating meaningful stroke sequences directly from various
+categories of natural images is still in the early phase (Song et al., 2018; Wang et al., 2021; Zou et al.,
+2018). To assure the interestingness of the category-level sketch communication, we design a stage-
+wise agent that transfers a natural image into a pixel-level sketch (Kampelmuhler and Pinz, 2020)
+and draws the sketch on the canvas stroke by stroke with a policy (Huang et al., 2019). To pre-train
+our neural agents to sketch, we select Sketchy (Sangkloy et al., 2016) from many datasets (Yu et al.,
+2016; Ha and Eck, 2018; Eitz et al., 2012; Sangkloy et al., 2016) for its fine-grained photo-sketch
+correspondence, rich stroke-level annotations, and well-organized categorization structures.
+Communication games While learning to sketch is formulated as a single-agent task with explicit
+supervision, our focus is on how sketches would evolve when utilized as the communication medium
+between two cooperative agents. Their cooperation is always formulated as a communication game,
+recently adopted to study phenomena in human-robot teaming (Yuan et al., 2022) and natural
+languages, such as symbolic language acquisition (Graesser et al., 2019) and the emergence of
+compositionality (Ren et al., 2020). Some notable works (Lazaridou et al., 2017; 2018; Evtimova
+et al., 2018; Havrylov and Titov, 2017) have devised interesting metrics, such as purity (Lazaridou
+et al., 2017) and topographic similarity (Lazaridou et al., 2018). In comparison, our work is unique due
+to the distinctive communication medium, continuously parametrized sketches. Although a concurrent
+work (Mihai and Hare, 2021) also enables the agents to sketch in a communication game, it focuses
+primarily on drawing interpretable sketches without abstracting them into graphical symbols along the
+communication. We position our work as an alternative to emergent symbolic communication, since
+the emergent graphical symbols may better represent the continuum of semantics, as encoded in the
+vector representation of tokens (Mikolov et al., 2013). Methodologically, we devise new evaluation
+metrics for sketch modality, assessing iconicity, symbolicity, and semanticity in the evolved sketches.
+Emergent graphical conventions Evolving from sketches to graphical conventions/symbols is an
+active field in cognitive science under the banner of “emergent sign systems.” Fay et al. (2010) show
+that pair interaction can form their local conventions when they play the Pictionary game. Using
+natural images instead of texts as the prompt, Hawkins et al. (2019) show that visual properties of the
+images also influence the formed graphical conventions besides partners’ shared interaction history;
+i.e., the evolved sketches highlight visually salient parts. Nevertheless, only a few computational
+models exist apart from these human behavior studies. Fan et al. (2020) describe a model for
+selecting complex or simple sketches considering the communication context. Bhunia et al. (2020)
+and Muhammad et al. (2018) consider stroke selection and reordering to simplify the sketch. In
+contrast to sketch/stroke selection, we model embodied agents who can draw and recognize sketches.
+
+3   The visual communication game
+Our visual communication game is formulated as a tuple
+                                        (I, C, AS , AR , G, r, γ),
+where I is the image set to be presented to the sender S and the receiver R. These images contain
+a single object in the foreground, and hence the image space I can be partitioned into N classes
+
+
+                                                    3
+    Sender
+
+
+
+
+                   Receiver
+
+Figure 2: Communication process. In our visual communication game, a sender S and a receiver R only share
+the observation of the canvas C. The sender converts the natural image IS to a pixel-level sketch IˆS . At each
+step, the sender first draws five strokes aS through the renderer G, which updates the canvas to Ct+1 . Next, the
+                                                                              1         M
+receiver uses the updated canvas Ct+1 to query from the context images {IR      , ..., IR } and the last canvas Ct ,
+deciding the action aR at this step. The game continues if the receiver chooses to wait.
+
+
+according to the object categories. In each game round, the sender is presented with one image IS ,
+                                                     1         M
+and the receiver is presented with M images {IR        , ..., IR }. Prior work shows that category-level
+context can force the agent to coordinate on more abstract properties and help draw sketches to be
+more recognizable as the type of object (Lazaridou et al., 2017; Mihai and Hare, 2021). We make
+                                                     1         M                             ∗
+the observations of S and R disjoint (i.e., IS ∈/ {IR  , ..., IR }) but with a target image IR in the same
+class as IS . We refer to the M images that the receiver can see as the context. Neither the receiver
+or the sender would see the image(s) presented to their partner; they can only communicate this
+information by drawing sketches on the canvas C, observable to both players. As shown in Fig. 2, C0
+is initialized to be blank at the beginning of each round. Only the sender can draw on the canvas with
+actions chosen from AS . The action at each time step consists of 5 strokes, which are continuous
+vectors in R6 . We constrain each dimension to be in (0, 1) due to the limited space of the canvas. The
+canvas is updated from Ct to Ct+1 by the renderer G after each step of the sender’s sketching. The
+receiver, after observing the updated canvas, would choose among the M images or wait for the next
+step from the sender; these M + 1 possible actions constitute AR . A game round terminates when the
+receiver gives up waiting and chooses one from the images. After the termination, the sender and the
+receiver will receive a shared reward or penalty, depending on if the receiver makes the right choice:
+
+                                            r : I × I → {−1, 1}.
+
+This reward/penalty is temporally decayed with a decay factor γ. That is, if the receiver decides to
+choose from the images at step t, this cooperating pair will receive either γ t or −γ t . Hence, even
+though the players do not receive an explicit penalty for long conversations, there is an implicit
+penalty/reward for delayed positive/negative answers. No reward will be assigned if the receiver
+chooses to wait. The next round starts after the reward/penalty assignment.
+
+
+4      Agents
+
+The two agents involved in the visual communication game are modeled with two decision policies,
+πS and πR , for the sender and the receiver, respectively. These policies are stochastic mapping from
+the agents’ observation space to the action space:
+
+                              πS : I × C → P(AS ),        πR : I M × C → P(AR ),                                (1)
+
+where P(A) is a distribution over the support set A. As shown in Fig. 2, at each time step t ∈ {0, ...T },
+the sender first emits the stroke parameters for the next five strokes aSt ∼ πS (IS , Ct ). These strokes
+are applied to the canvas by a differentiable renderer, Ct+1 = G(Ct , aSt ). Next, the updated canvas
+is transmitted to the receiver. The receiver decides whether to terminate the game by making its
+prediction (i.e., aRt ∈ {1, ..., M }) or wait for another round (i.e., aRt = M + 1); its decision is
+                                                                              aR            1       M
+sampled from πR . If a prediction is made, it is used to select the image IR      from {IR    , ...IR } and
+                               aR
+score this game with r(IS , IR ). Otherwise, this routine repeats in the next step t ← t + 1.
+
+
+                                                         4
+4.1   Sender
+
+Prior to playing the visual communication game, the sender should be able to (i) extract edges from
+natural images (Xie and Tu, 2015) and (ii) draw sketches that closely resemble the configurations
+of salient edges (Li et al., 2019), just as humans do (Sayim and Cavanagh, 2011). To endow the
+sender with these capabilities, we design a stage-wise architecture hS = gS ◦ fS . Specifically, IS
+is first converted to a target sketch IˆS using a visual module fS (Kampelmuhler and Pinz, 2020),
+capturing the salient edge information in the natural image; we directly adopt the pre-trained model
+from the referred work. Next, IˆS is concatenated with the current canvas Ct and fed to the sketching
+module gS , whose architecture is built upon Huang et al. (2019). This sketching module outputs five
+vectors in the form (x0 , y0 , x1 , y1 , x2 , y2 ), which parametrizes the curve of one stroke. The policy is
+parametrized as a Gaussian distribution during training,
+                          πS = N (µt , σ 2 ),   µt = hS (IS , Ct ),       σ 2 = c · I,                   (2)
+where I is the identity matrix, and c is a constant hyperparameter. During the testing, we set c = 0.
+These stroke parameters aSt are fed into a pre-trained renderer G (Huang et al., 2019) to update the
+canvas, Ct+1 = G(Ct , aSt ). This renderer is fully differentiable, enabling end-to-end model-based
+training (Hafner et al., 2019) of the sketching module gS . We pre-train gS on Sketchy (Sangkloy
+et al., 2016); please refer to the supplementary video for results.
+
+4.2   Receiver
+
+The receiver, similar to the sender, should also carry some rudimentary visual capability to this game.
+Unlike the low-level vision needed for the sender, the requirement for the receiver is high-level visual
+recognition. Therefore, we adopt a pre-trained VGG16 (Simonyan and Zisserman, 2015) as the visual
+module fR : I → R4096 of the receiver, following a similar practice in recent literature (Lazaridou
+et al., 2017; Havrylov and Titov, 2017). The output of this visual module is a vector, and further
+                                               K        Q                                          Q
+transformed by two separate linear layers, gR     and gR  , into visual embeddings, hKR (I) and hR (I).
+                            Q     Q
+That is, hK      K
+          R = gR ◦ fR , hR = gR ◦ fR .
+                                    1         M
+When observing both the context {IR   , ..., IR } and the canvas Ct , the receiver first embeds each of
+them with hR . Next, it makes the decision based on the similarity between the current canvas and
+each option in the context. The decision module is thus realized by a Boltzmann distribution based
+on resemblance:
+
+                              1       M                  exp(hQ (Ct ) · hK   aRt
+                                                                         R (IR ))
+                    πR (aRt |IR , ...IR , Ct−1 , Ct ) = M +1 R                       ,                   (3)
+                                                        X        Q          K m
+                                                            exp(hR (Ct ) · hR (IR ))
+                                                         m=1
+       M +1
+where IR    = Ct−1 . Of note, although a similar policy was proposed before (Lazaridou et al., 2018;
+Havrylov and Titov, 2017), our πR is distinct as it is endowed with an external memory of Ct−1 .
+Intuitively, if the receiver finds the current canvas Ct closer to the last canvas Ct−1 in the embedding
+space than all M options in the context, it will choose to emit aRt = M + 1 and delay the decision to
+the next step; a prediction can only be made when the receiver finds the current canvas is informative
+enough. As a result, the sender would draw informative strokes as early as possible to avoid the
+implicit penalty in the decayed reward.
+
+4.3   Learning to communicate
+
+Policies of the sender and the receiver are trained jointly to maximize the objective:
+                                                              hX         i
+                            πS∗ , πR
+                                   ∗
+                                     = arg max Eτ ∼(πS ,πR )       γ t rt ,                              (4)
+                                           πS ,πR                     t
+
+where τ = {C0 , aS0 , C1 , aR1 , aS1 , ...} is the simulated episodic trajectory. As well known in rein-
+forcement learning, the analytical expectation in Eq. (4) is intractable to calculate along the trajectory
+τ . We devise value functions V(Xt ) and Vλ (Xt ) for an optimization surrogate:
+                  V(Xt ) = EπS (aSt |IS ,Ct−1 ),πR (aRt |X̂t ) [(rt + γδ(aRt )Vλ (Xt+1 )] ,              (5)
+
+
+                                                     5
+where δ(aRt ) is the Dirac delta function that returns 1 when the action is wait and 0 otherwise.
+                                         1       M
+Xt = cat([IS ], X̂t ), where X̂t = [IR     , ...IR , Ct−1 , Ct ]. The expectation EπS (aSt |IS ,Ct−1 ) [·] is ap-
+proximated with the point estimate, as in the reparametrization in VAE (Kingma and Welling, 2014).
+The expectation EπR (aRt |X̂t ) [·] can be calculated analytically because πRt is a categorical distribu-
+tion. The connection between EπS and EπR is one of our contributions. Specifically, Ct in X̂t in
+πRt (aRt |X̂t ) is generated by the differentiable renderer G with the actions aSt from the sender policy
+πS (aSt |IS , Ct−1 ). Hence, we can have both ∂V/∂πRt and ∂V/∂πSt based on Eq. (5). This results
+in a novel multi-agent variant of the general policy gradient (Sutton et al., 2000; Silver et al., 2014).
+Vλ (Xt ) in Eq. (5) is an eligibility trace approximation (Sutton and Barto, 2018) of the ground-truth
+value function. Intuitively, a value estimate with eligibility trace Vλ mixes the bootstrapped Monte
+                                      Ph−1
+Carlo estimate VNk (Xt ) = EπS ,πR [ n=t γ n−t rn + γ h−t δ(aRh )υφ (Xh )] at different roll-out lengths
+k, with h = min(t + k, Tchoice ) being the maximal timestep. Tchoice is the timestamp when the
+receiver stops waiting. The articulation of such termination also makes our eligibility trace deviate
+from the general derivation with infinite horizon. We derive an episodic version as
+                                  H−1
+                                    X
+                                         λn−1 VNn (Xt ) + λH−1 VNH (Xt )
+                       
+                          (1 − λ)                                          if t ≤ Tchoice
+                       
+           Vλ (Xt ) =                                                                                (6)
+                                   n=1
+                          vφ (Xt )      otherwise,
+                       
+
+where H = Tchoice − t + 1. Please refer to Appendix C for a detailed derivation. Finally, vφ (Xt ) is
+trained by regressing the value returns:
+                                            X                             
+                                                 1                       2
+                       φ∗ = arg max EπS ,πR        kvφ (Xt ) − Vλ (Xt )k .                       (7)
+                                φ              t 2
+
+The training algorithm is summarized in Alg. 1.
+
+5     Experiments                                                        Algorithm 1: Training Algorithm
+                                                                         Initialization :Initialize neural network parameters θ,
+                                                                                          ρ, φ for πS , πR , and vφ , respectively.
+5.1       Settings                                                     1 for game round l = 1, ..., L do
+                                                                       2      for time step t = 0, ..., T do
+Images We used the Sketchy dataset                                     3           aSt ∼ πS (aSt |Ct , IS )
+(Sangkloy et al., 2016) as the image source.                           4           Ct+1 = G(Ct , aSt )
+Due to the limited performance of the sketch-                          5           aRt+1 ∼ πR (aRt+1 |Ct , Ct+1 , IR   1         M
+                                                                                                                         , ..., IR )
+ing module on open-domain image-to-sketch                              6           if aRt+1 is not wait then
+sequential generation, we select 40 categories                         7               Tchoice = t
+(10 images per category, see Appendix A)                               8           end
+with satisfactory sketching behaviors.                                 9      end
+                                                                      10      Compute {Vλ (Xt )}Tt=1 via Eq. (6)
+Environmental drivers With the visual                                         Compute {V(Xt )}Tt=1 via
+                                                                      11
+                                                                                                         PEq. (5)
+communication game and the learning agents                            12      Update θ ← θ + αS ∇θ Pt V(Xt )
+at hand, we investigate the factors in emer-                          13      Update ρ ← ρ + αR ∇ρ t V(Xt )
+gent graphical conventions with controlled                            14      Update
+                                                                               φ ← φ − αv ∇φ t 21 ||vφ (Xt ) − Vλ (Xt )||2
+                                                                                                  P
+experiments. Tab. 1 lists all designed settings.
+Specifically, we consider the following:                              15 end
+
+
+
+Table 1: Game settings and results. The first three columns represent the configurations of the environmental
+drivers. Setting names and descriptions specify our purposes for intervention. The last three columns show
+success rates and conversation length in testing games. Games marked with “seen” are validation games with the
+same image set as training. Games marked with “unseen” are testing games with unseen images.
+                                  Game Settings                                             Communication Accuracy (%) ± SD (avg. step)
+  early     update   max/one
+ decision   sender    step
+                               description                           setting names         seen            unseen instance        unseen class
+
+    yes      yes      max      our experimental setting                complete      98.07 ± 0.01(1.03)   70.37 ± 0.04(2.36)   39.40 ± 0.05(3.76)
+    no       yes      max      control setting for early decision      max-step      86.27 ± 0.03(7.00)   67.93 ± 0.02(7.00)   38.40 ± 0.04(7.00)
+    yes      no       max      control setting for evolving sender   sender-fixed    99.60 ± 0.01(2.41)   71.80 ± 0.02(3.83)   45.40 ± 0.02(4.75)
+    yes      yes      one      control setting for sequential game     one-step      22.87 ± 0.23(1.00)   14.07 ± 0.15(1.00)    9.60 ± 0.09(1.00)
+    no       no       max      baseline for all settings above          retrieve     99.47 ± 0.01(7.00)   76.80 ± 0.02(7.00)   48.00 ± 0.02(7.00)
+
+
+
+
+                                                                         6
+• Can receiver make early decisions? The hypothesis is that the receiver’s decision before exhausting
+  the allowed communication steps may inform the sender of the marginal benefit of each stroke
+  and incentivize it to prioritize the most informative strokes. The corresponding control setting is
+  max-step, wherein the receiver can only make the choice after the sender finishes its drawing at the
+  maximum step. This factor is on in other settings.
+• Can the sender change its way of drawing? The hypothesis is that the mutual adaptation of the
+  sender and the receiver may lead to better abstraction in the evolved sketches. Particularly, the
+  sender may develop new ways of drawing in the evolution. The corresponding control setting is
+  sender-fixed, wherein we freeze the parameters of the sender such that the receiver has to adapt to
+  its partner. This factor is on in other settings.
+• Is the game sequential, and can the receiver observe more complex drawings? The hypothesis is that
+  the modeling of a sequential decision-making game and the evolution from more complex sketches
+  may regularize the arbitrariness, which is unique for graphical conventions. The corresponding
+  control setting is one-step: There only exists one step of sketching, thus no sequential decision-
+  making at all. This factor is on in other settings.
+
+Training, validation, and generalization We train the sender/receiver with batched forward and
+back-propagation, with a batch size of 64 and maximum roll-out step T = 7. We update using Adam
+(Kingma and Ba, 2015) with the learning rate 0.0001 for a total of 30k iterations. We train each model
+on a single Nvidia RTX A6000; one experiment takes 20 hours. Except for the sender-fixed setting,
+there is a warm-up phase in the first 2000 iterations for the sender where we linearly increase the
+learning rate to 0.0001. After the warm-up phase, the learning rate of both agents will be decreased
+                          i−2000
+exponentially by 0.99 1000 , where i is the number of training iterations. In all settings, we set
+M = 3, γ = 0.85. Between iterations, we randomly sample another 10 batches for validation. We
+use 30 categories (10 images per category) for training and held out 10 images per category for the
+unseen-instance test; another 10 categories are for the unseen-class test. Each image is communicated
+as the target, resulting in 300+100 pairs in the test set. At each iteration, the categories and instances
+are sampled randomly to constitute the context. Results henceforth are statistics of 5 random seeds.
+
+5.2     Results
+
+5.2.1    Communication efficacy and sketch abstraction
+We record both the success rate and the communication steps over the training iterations; see Fig. 3.
+The communication is considered successful when the receiver makes the correct prediction at
+the end of the game. In Fig. 3a, agents in all settings except one-step converge to a success rate
+above 80%. Among them, the communicating pairs in the complete setting and the sender-fixed
+setting evolve to achieve a comparable success rate with the retrieve baseline. Interestingly, these
+two pairs also emerge a phenomenon resembling the natural observation in human studies, named
+systematic reduction (Lewis, 1969): The average steps first increase and then gradually decrease
+as in Fig. 3b. Contrasting complete and sender-fixed, we can see: (i) The emergent conventions in
+the former is much simpler than the latter (less steps in Fig. 3b), which implies the contribution of
+mutual adaptation in sketch abstraction. (ii) The success rate in Fig. 3a in the former converges a
+
+
+
+
+       (a) validation accuracy          (b) average communication steps           (c) prediction accuracy
+Figure 3: Statistics aggregated over all random seeds. (a) The validation accuracy of different game settings
+and the ablation baseline. (b) The average communication steps under different settings and ablation baselines. γ
+is 0.85 by default, and 0.95 in complete95 and cumulative95. (c) The prediction accuracy when receivers are
+presented with sketches drawn by corresponding senders at 1, 3, 5, and 7 steps, respectively. These sketches are
+collected in a standalone roll-out after each iteration, where the early decision is disabled; agents are trained
+with the complete setting, where the early decision is enabled.
+
+
+                                                       7
+bit more slowly, which is reasonable since the senders can explore and change the way of drawing.
+In comparison, if the receiver cannot make early decisions, it has no intention to relate sketches
+(i.e., Ct−1 and Ct ) at consecutive timesteps. The sender is thus unaware of each stroke’s marginal
+information gain, which in return makes their learning harder. This might explain the relatively low
+success rate in the max-step setting. The failure of the one-step pairs reveals the irreplaceable roles of
+sequential decision-making and observing complex sketches in emergent graphical communication.
+To further inspect how our proposed modeling and learning on sequential decision-making facilitate
+the desired evolution in the sketches, we conduct an ablation study by comparing our proposed
+learning surrogate (Eq. (5)) and a vanilla policy
+                                               hPgradient
+                                                   h      baseline, REINFORCE (Williams,
+                                                                                      ii   1992)
+                                                                         PT     n−t
+with Monte Carlo cumulative rewards EπS ,πR       t ∇ log πR (aRt |X̂t )  n=t γ     rn .
+Our comparison spans three axes. First, the REINFORCE baseline converges much more slowly
+than the proposed surrogate; see cumulative vs complete in Fig. 3a. Second, we check the robustness
+under the variation of decay factor γ. As shown in Fig. 3b, while the proposed method shows stable
+convergence in the communication steps under γ = 0.85 and 0.95, the REINFORCE baseline exhibits
+high-variance behavior under certain setup (γ = 0.95). Third, we check if agents’ early terminations
+are caused by their awareness of the indistinguishable performance in longer and shorter episodes.
+Given a precondition that the longer the episodes are, the earlier the success rate increases, it should
+be the increase in the average performance of shorter episodes that causes the average timesteps to
+decrease. Taking 1-step and 3-step communication for example, in the complete setting, we shall see
+the success rate of the 3-step to achieve high earlier, which is then caught up but not exceeded by
+the 1-step. The not exceeding condition is a crucial cue to validate that the communicating partners
+were actively pursuing the Pareto front (Kim and De Weck, 2005) / efficiency bound (Zaslavsky et al.,
+2018) of accuracy and complexity. This is exactly what our proposed method emerges as shown in
+Fig. 3c. In contrast, in the REINFORCE baseline, under the same decay factor, the performance
+of 1-step surpasses 3-step communication. It seems as if the incapability of learning long episodes
+caused the agents to avoid them.
+Together, all our results on success rate and communication steps are consistent with predictions
+based on our hypotheses, which justifies our environments and models. However, a high success rate
+does not necessarily imply high convention quality. Another essential property for conventions is
+stability (Lewis, 1969): There should exist common patterns in the repeated usage of conventions to
+convey similar concepts. We take the viewpoint of representation learning and concretize the vague
+stability with three formally defined properties: iconicity, symbolicity, and semanticity. Below, we
+introduce our experiments to measure these properties systematically.
+
+5.2.2   Iconicity: generalizing to unseen images
+We define iconicity as the drawings exhibiting a high visual resemblance with the corresponding
+images, such that they are proximal to the latter when measured on the high-level embedding of a
+general-purpose visual system. To quantitatively measure the visual similarities, we need to compute
+the distance between the sketch and image in the visual embedding space (e.g., with cosine similarity).
+However, since we do not know how the embeddings distribute in their space, this unnormalized
+measure is prone to model-specific biases. Fortunately, the receiver’s policy takes the form of a
+softmax of the cosine similarity between the embedding of the sketch and a context set with a target
+image and some randomly sampled distractors, which naturally approximates the normalization
+we want. Therefore, communication accuracy can serve as a visual similarity measure, and its
+generalizability to unseen images can pinpoint the emergent preservation of iconicity. Intuitively, in
+open-domain communication, agents would see novel scenes with known or unknown concepts—
+unseen instances of seen classes and unseen classes, respectively. They should still be able to
+communicate with established conventions or with unconventionalized iconic drawings. A successful
+generalization to unseen classes (i.e., zero-shot generalization) is more difficult than unseen instances;
+partners may increase the conversation length and communicate with more complex sketches.
+Tab. 1 reports the success rates and average timesteps in our generalization tests. The retrieve setting
+is the baseline since there is no evolution at all and the sketches should resemble the original images
+the most (i.e., possessing the highest iconicity). Unsurprisingly, its generalization performance upper-
+bounds all other settings. Among the experimental and controlled settings, the complete, the max-step,
+and the sender-fixed agents generalize relatively well in unseen instances (70.37 ± 0.04, 67.93 ± 0.02,
+71.80 ± 0.02) and generalize above chance (39.40 ± 0.05, 38.40 ± 0.04, 45.40 ± 0.02 >25.00) in
+
+
+                                                    8
+unseen classes. Interestingly, complete and sender-fixed communicating partners intelligently turn to
+longer episodes for better generalization, better than the max-step agents. This finding implies the
+partners may turn to more iconic communication when there is no established conventions/symbols,
+just as we humans do. Strikingly, the max-step conventions seem to loose more iconicity, possibly
+due to confusion on marginal information gains. The one-step drawings seem to lack iconicity.
+
+5.2.3   Symbolicity: separating evolved sketches
+Next, we measure symbolicity to evaluate the graphical conventionalization. We define symbolicity
+as the drawings being consistently separable in the high-level visual embedding, which facilitates
+new communication partners to easily distinguish between categories without grounding them to
+referents. Based on this definition, a more symbolic drawing should be more easily separable into
+their corresponding categories. To measure such separability, we use a pre-trained VGG16 as the new
+learner and finetune the last fully connected layer to classify evolved sketches into the 30 categories.
+Technically, we first get the 300 final canvases from the communication game, 10 for each category.
+Among them, we use 70% for training and 30% for testing.
+The bar plot in Fig. 4 shows the classification results. Since agents in the one-step setting do not play
+the game successfully, they may not form a consistent way to communicate. Agents in the complete
+setting achieve the highest accuracy, higher even compared with the result of the original images. This
+finding indicates that agents in the complete setting agree on a graphical convention that consistently
+highlights some features across all training instances in each category, which are also distinguishable
+between categories. Comparing the max-step with the complete setting, we know that early decision
+is a crucial factor for more symbolic conventions. Comparison between the sender-fixed setting and
+the complete setting suggests that the sender’s evolution also contributes to high symbolicity.
+
+                                                                            setting    correlation
+                                                                        complete 0.43 ± 0.02
+                                                                        max-step 0.41 ± 0.13
+                                                                     sender-fixed 0.36 ± 0.06
+                                                                         one-step 0.31 ± 0.08
+                                                                          retrieve 0.55 ± 0.00
+Figure 4: Testing results of classifiers trained with Table 2: Semantic correlation between the
+sketches evolved under different settings. img denotes im- word vector space of the target and the feature
+ages, and retrieve denotes unevolved sketches.             vector space of the trained VGG.
+
+
+
+5.2.4   Semanticity: correlating category embedding
+The last desired property is that the evolved sketches can preserve the perceptual metric in images
+(Zhang et al., 2018). We define semanticity as the topography of the high-level visual embedding space
+of drawings being strongly correlated to that of images, such that semantically similar instances and
+categories lie close to each other in the embedding space. To examine such topographic correlation,
+we project category names to the feature space using word2vec (Mikolov et al., 2013) as featureA,
+and project the evolved sketches to the feature space using the trained VGG in Sec. 5.2.3 as featureB.
+We compute the correlation of the distances between all the possible pairs of featureB and the
+
+
+
+
+Figure 5: t-SNE of visual embedding of the original images (left), unevolved sketches in the retrieve setting
+(middle), and evolved sketches in the complete setting (right). These embeddings are from the finetuned
+VGGNets in Sec. 5.2.3. The evolved sketches have clearer boundaries due to the discrimination game, while
+maintaining the topography such that similar concepts are close to each other.
+
+
+                                                     9
+Figure 6: Sketch evolution of rabbit and giraffe. For each example, sketches from the left to the right show
+the change of the final-step canvas from iteration 0 to 30,000. Please refer to Appendix D for more results.
+
+corresponding pairs of featureA as the semanticity measure. The results in Tab. 2 show that semanticity
+can be better retained in the complete setting compared with the retrieve baseline. We further visualize
+the embeddings of the sketches in a 2D space via t-SNE (Van der Maaten and Hinton, 2008). Fig. 5
+show the visualization of the original images and the sketches in the retrieve and complete settings;
+please refer to Appendix B for results of other settings. Images/drawings from the same category
+are marked in the same color. As shown, boundaries between categories are clearer in the evolved
+drawings in the complete setting than in retrieve or original images; but semantically similar categories
+are still close to each other. For example, cow, deer, horse, and camel are proximal to each other,
+while burger and apple are far from them. These results highlight another uniqueness of visual
+communication over its symbolic counterpart: The similarity in the visual cues in the conventions
+may hint the semantic correlation between the referents.
+
+5.2.5   Visualizing sketch evolution
+To better understand the nature of the emerged conventions, we inspect the intermediate sketches
+in the evolution processes. Specifically, we visualize the process under the complete setting. Fig. 6
+shows three instances in two categories. For each example, drawings from the left to the right show
+the change of the final-step canvas. Sketches’ complexity gradually decreases after an initial increase,
+echoing the trend of reduction described in Sec. 5.2.1. For rabbits, in the beginning, the strokes
+may depict instances from different perspectives; through iterations, they converge to highlight the
+rabbit’s long ear. As for the giraffe, the agents gradually learn to emphasize the long neck. In the third
+example, although the giraffe lowers its head, we can still see an exaggerated vertical stroke for the
+neck, similar to the first example where the giraffe’s head is raised. These examples show how the
+sender gradually unifies drawings of the same category: After evolution, the sender is inclined to use
+the first several strokes to depict the most salient parts of visual concepts.
+
+6   Conclusion
+We present the first step of modeling and simulating the evolution of graphical conventions between
+two agents in a visual communication game. Agents modeled in our framework can successfully
+communicate visual concepts using sketches as the medium. We measure the emergent graphical
+conventions over three carefully defined properties, iconicity, symbolicty, and semanticity. The
+experimental results under different controls suggest that early decision, mutual adaptation, and
+sequential decision-making can encourage symbolicity while preserving iconicity and semanticity.
+However, two-stage pre-trained senders possess limitations; an ideal sender would not need to convert
+the images to pixel-level sketches before it starts sketching. The limitations in the pre-trained sketching
+module also constrain the discriminative need among the selected classes. We hope to investigate
+these limitations in future research. With the uniqueness of visual conventions demonstrated, we hope
+our work can invoke the study of emergent communication in the modality of sketches.
+Acknowledgments J. Joo was supported in part by the NSF SMA/SBE #1831848. We would like
+to thank Prof. Marco Baroni (Pompeu Fabra Univ.) and Prof. Yaodong Yang (Peking Univ.) for
+helpful comments on the draft, Miss Chen Zhen (BIGAI) for making the nice figures, all anonymous
+reviewers for their constructive comments on prior submissions, and Prof. Ying Nian Wu (UCLA),
+Prof. Hongjing Lu (UCLA), Prof. Federico Rossano (UCSD), Dr. Zilong Zheng (BIGAI), Dr. Chi
+Zhang (BIGAI), Baoxiong Jia (UCLA), Dr. Qing Li (BIGAI), and Dr. Bo Pang (UCLA) for discussion
+on the algorithm and experimental designs.
+
+
+                                                    10
+References
+Bhunia, A. K., Das, A., Muhammad, U. R., Yang, Y., Hospedales, T. M., Xiang, T., Gryaditskaya, Y.,
+  and Song, Y.-Z. (2020). Pixelor: A competitive sketching ai agent. so you think you can sketch?
+  ACM Transactions on Graphics (TOG), 39(6):1–15. 3
+
+Bouchacourt, D. and Baroni, M. (2018). How agents see things: On visual representations in an
+  emergent language game. In Annual Conference on Empirical Methods in Natural Language
+  Processing (EMNLP). 2
+
+Cao, K., Lazaridou, A., Lanctot, M., Leibo, J. Z., Tuyls, K., and Clark, S. (2018). Emergent
+  communication through negotiation. In International Conference on Learning Representations
+  (ICLR). 2
+
+Eccles, T., Bachrach, Y., Lever, G., Lazaridou, A., and Graepel, T. (2019). Biases for emergent com-
+  munication in multi-agent reinforcement learning. In Advances in Neural Information Processing
+  Systems (NeurIPS). 2
+
+Eitz, M., Hays, J., and Alexa, M. (2012). How do humans sketch objects? ACM Transactions on
+  Graphics (TOG), 31(4):1–10. 3
+
+Evtimova, K., Drozdov, A., Kiela, D., and Cho, K. (2018). Emergent communication in a multi-modal,
+  multi-step referential game. In International Conference on Learning Representations (ICLR). 2, 3
+
+Fan, J. E., Hawkins, R. D., Wu, M., and Goodman, N. D. (2020). Pragmatic inference and visual
+  abstraction enable contextual flexibility during visual communication. Computational Brain &
+  Behavior, 3(1):86–101. 3
+
+Fay, N., Ellison, M., and Garrod, S. (2014). Iconicity: From sign to system in human communication
+  and language. Pragmatics & Cognition, 22(2):244–263. 1, 2
+
+Fay, N., Garrod, S., Roberts, L., and Swoboda, N. (2010). The interactive evolution of human
+  communication systems. Cognitive Science, 34(3):351–386. 1, 3
+
+Fay, N., Walker, B., Swoboda, N., and Garrod, S. (2018). How to create shared symbols. Cognitive
+  Science, 42:241–269. 2
+
+Foerster, J. N., Assael, Y. M., De Freitas, N., and Whiteson, S. (2016). Learning to communicate with
+  deep multi-agent reinforcement learning. In Advances in Neural Information Processing Systems
+  (NeurIPS). 2
+
+Graesser, L., Cho, K., and Kiela, D. (2019). Emergent linguistic phenomena in multi-agent commu-
+  nication games. In Annual Conference on Empirical Methods in Natural Language Processing
+  (EMNLP). 2, 3
+
+Ha, D. and Eck, D. (2018). A neural representation of sketch drawings. In International Conference
+  on Learning Representations (ICLR). 2, 3
+
+Hafner, D., Lillicrap, T., Ba, J., and Norouzi, M. (2019). Dream to control: Learning behaviors by
+  latent imagination. In International Conference on Learning Representations (ICLR). 5
+
+Harispe, S., Ranwez, S., Janaqi, S., and Montmain, J. (2015). Semantic similarity from natural
+  language and ontology analysis. Synthesis Lectures on Human Language Technologies, 8(1):1–254.
+  2
+
+Havrylov, S. and Titov, I. (2017). Emergence of language with multi-agent games: Learning to
+  communicate with sequences of symbols. In Advances in Neural Information Processing Systems
+ (NeurIPS). 2, 3, 5
+
+Hawkins, R. X., Sano, M., Goodman, N. D., and Fan, J. E. (2019). Disentangling contributions of
+  visual information and interaction history in the formation of graphical conventions. In Annual
+  Meeting of the Cognitive Science Society (CogSci). 1, 2, 3
+
+
+                                                 11
+Hoffmann, D. L., Standish, C. D., García-Diez, M., Pettitt, P. B., Milton, J. A., Zilhão, J., Alcolea-
+  González, J. J., Cantalejo-Duarte, P., Collado, H., De Balbín, R., et al. (2018). U-th dating of
+  carbonate crusts reveals neandertal origin of iberian cave art. Science, 359(6378):912–915. 1
+Huang, Z., Heng, W., and Zhou, S. (2019). Learning to paint with model-based deep reinforcement
+  learning. In International Conference on Computer Vision (ICCV). 2, 3, 5
+Kampelmuhler, M. and Pinz, A. (2020). Synthesizing human-like sketches from natural images using
+  a conditional convolutional decoder. In Proceedings of Winter Conference on Applications of
+  Computer Vision (WACV). 3, 5
+Kim, I. Y. and De Weck, O. L. (2005). Adaptive weighted-sum method for bi-objective optimization:
+  Pareto front generation. Structural and Multidisciplinary Optimization, 29(2):149–158. 8
+Kingma, D. P. and Ba, J. (2015). Adam: A method for stochastic optimization. In International
+  Conference on Learning Representations (ICLR). 7
+Kingma, D. P. and Welling, M. (2014). Auto-encoding variational {Bayes}. In International
+  Conference on Learning Representations (ICLR). 6
+Lazaridou, A. and Baroni, M. (2020). Emergent multi-agent communication in the deep learning era.
+  arXiv preprint arXiv:2006.02419. 1, 2
+Lazaridou, A., Hermann, K. M., Tuyls, K., and Clark, S. (2018). Emergence of linguistic commu-
+  nication from referential games with symbolic and pixel input. In International Conference on
+  Learning Representations (ICLR). 2, 3, 5
+Lazaridou, A., Peysakhovich, A., and Baroni, M. (2017). Multi-agent cooperation and the emergence
+  of (natural) language. In International Conference on Learning Representations (ICLR). 2, 3, 4, 5
+Lewis, D. K. (1969). Convention: A Philosophical Study. John Wiley & Sons. 7, 8
+Li, M., Lin, Z., Mech, R., Yumer, E., and Ramanan, D. (2019). Photo-sketching: Inferring contour
+  drawings from images. In Proceedings of Winter Conference on Applications of Computer Vision
+  (WACV). 5
+Mihai, D. and Hare, J. (2021). Learning to draw: Emergent communication through sketching. In
+ Advances in Neural Information Processing Systems (NeurIPS). 3, 4
+Mikolov, T., Chen, K., Corrado, G., and Dean, J. (2013). Efficient estimation of word representations
+ in vector space. arXiv preprint arXiv:1301.3781. 1, 3, 9
+Mordatch, I. and Abbeel, P. (2018). Emergence of grounded compositional language in multi-agent
+ populations. In AAAI Conference on Artificial Intelligence (AAAI). 2
+Muhammad, U. R., Yang, Y., Song, Y.-Z., Xiang, T., and Hospedales, T. M. (2018). Learning deep
+ sketch abstraction. In Conference on Computer Vision and Pattern Recognition (CVPR). 3
+Ren, Y., Guo, S., Labeau, M., Cohen, S. B., and Kirby, S. (2020). Compositional languages emerge in
+  a neural iterated learning model. In International Conference on Learning Representations (ICLR).
+  2, 3
+Sangkloy, P., Burnell, N., Ham, C., and Hays, J. (2016). The sketchy database: learning to retrieve
+  badly drawn bunnies. ACM Transactions on Graphics (TOG), 35(4):1–12. 3, 5, 6
+Sayim, B. and Cavanagh, P. (2011). What line drawings reveal about the visual brain. Frontiers in
+  Human Neuroscience, 5:118. 5
+Silver, D., Lever, G., Heess, N., Degris, T., Wierstra, D., and Riedmiller, M. (2014). Deterministic
+   policy gradient algorithms. In International Conference on Machine Learning (ICML). 6
+Simonyan, K. and Zisserman, A. (2015). Very deep convolutional networks for large-scale image
+  recognition. In International Conference on Learning Representations (ICLR). 5
+
+
+                                                 12
+Song, J., Pang, K., Song, Y.-Z., Xiang, T., and Hospedales, T. M. (2018). Learning to sketch with
+  shortcut cycle consistency. In Conference on Computer Vision and Pattern Recognition (CVPR). 3
+Sutton, R. S. and Barto, A. G. (2018). Reinforcement learning: An introduction. MIT press. 2, 6, 15
+Sutton, R. S., McAllester, D. A., Singh, S. P., and Mansour, Y. (2000). Policy gradient methods
+  for reinforcement learning with function approximation. In Advances in Neural Information
+  Processing Systems (NeurIPS). 6
+Van der Maaten, L. and Hinton, G. (2008). Visualizing data using t-sne. Journal of Machine Learning
+  Research (JMLR), 9(11). 10
+Wang, A., Ren, M., and Zemel, R. (2021). Sketchembednet: Learning novel concepts by imitating
+ drawings. In International Conference on Machine Learning (ICML). 3
+Wen, Y., Yang, Y., Luo, R., Wang, J., and Pan, W. (2019). Probabilistic recursive reasoning for
+ multi-agent reinforcement learning. In International Conference on Learning Representations
+ (ICLR). 2
+Williams, R. J. (1992). Simple statistical gradient-following algorithms for connectionist reinforce-
+ ment learning. Machine Learning, 8(3-4):229–256. 8
+Xie, S. and Tu, Z. (2015). Holistically-nested edge detection. In International Conference on
+  Computer Vision (ICCV). 5
+Yu, Q., Liu, F., Song, Y.-Z., Xiang, T., Hospedales, T. M., and Loy, C.-C. (2016). Sketch me that
+  shoe. In Conference on Computer Vision and Pattern Recognition (CVPR). 3
+Yuan, L., Gao, X., Zheng, Z., Edmonds, M., Wu, Y. N., Rossano, F., Lu, H., Zhu, Y., and Zhu, S.-C.
+  (2022). In situ bidirectional human-robot value alignment. Science Robotics, 7(68). 3
+Zaslavsky, N., Kemp, C., Regier, T., and Tishby, N. (2018). Efficient compression in color naming
+  and its evolution. Proceedings of the National Academy of Sciences (PNAS), 115(31):7937–7942.
+  8
+Zhang, R., Isola, P., Efros, A. A., Shechtman, E., and Wang, O. (2018). The unreasonable effectiveness
+  of deep features as a perceptual metric. In Conference on Computer Vision and Pattern Recognition
+  (CVPR). 9
+Zou, C., Yu, Q., Du, R., Mo, H., Song, Y.-Z., Xiang, T., Gao, C., Chen, B., and Zhang, H. (2018).
+  Sketchyscene: Richly-annotated scene sketches. In European Conference on Computer Vision
+  (ECCV). 3
+
+
+
+
+                                                 13
+                           Supplementary Material
+A    Category list
+
+                                             training categories
+    apple           axe            bell          blimp         camel         cannon      car_(sedan)         chicken
+     cow            cup            deer         dolphin        duck            frog        giraffe            guitar
+  hamburger        horse          knife        mushroom          pig          pistol        pizza             rabbit
+   sailboat         seal          shark          sheep          snail         turtle
+                                              unseen categories
+      pear       hammer       pickup truck       songbird      violin         sword       elephant            fish
+    penguin       swan
+                                     Table A1: Categories used in our game
+
+
+We include 30 categories for training and 10 held-out categories for testing in our game; see Tab. A1.
+
+B    Category embedding for other game settings
+Fig. A1 shows the t-SNE visualization for other game settings. Agents under max-step, sender-fixed,
+and one-step settings fail to form clear boundaries between different categories, which makes it hard
+to observe semantic relations.
+
+
+
+
+Figure A1: t-SNE of visual embedding. These embeddings are extracted from the finetuned VGGNet used
+for evolved sketch classification under the max-step (left), sender-fixed (middle), and one-step (right) setting,
+respectively. Neither of them forms a clear boundary between different categories.
+
+
+C    Learning objectives and training algorithm
+Agents are trained jointly to maximize the objective:
+                                                                       X
+                                πS∗ , πR
+                                       ∗
+                                         = arg max Eτ ∼(πS ,πR ) [           γ t rt ],                           (A1)
+                                              πS ,πR
+                                                                       t=0
+where τ = {C0 , aS0 , C1 , aR1 , aS1 , ...} is the simulated episodic trajectory. To further expand the
+objective,
+                        X         Z
+                           t                     1        M
+           E(πS ,πR ) [   γ rt ] = p(IS )p(IR      )...p(IR )p(C0 )
+                      t=0
+                                 Z
+                                                                                   1         M
+                                    πS (aS0 |IS , C0 )πR (aR1 |C0 , G(C0 , aS0 ), IR , ..., IR )
+                                  "                 "          ##
+                                                      X
+                                                           t                          1       M
+                                 · r0 + E(πS ,πR )        γ rt daS0 daR1 dIS dIR        ...dIR  dC0
+                                                       t=1
+                                                       "           "                     "             ###
+                                                                                          X
+                                                                                                 t
+                                 = EIS ,IR1 ,...,IRM ,C0 E(πS ,πR ) r0 + E(πS ,πR )             γ rt             (A2)
+                                                                                          t=1
+
+
+
+                                                       14
+We calculate EIS ,IR1 ,...,IRM ,C0 [·] by sampling IS , IR , and initializing C0 to blank at each round.
+We representP the E(πS ,πR ) [·] as V(X0 ) and use Vλ (X1 ) to estimate the reward expectation
+E(πS ,πR ) [ t=1 γ t rt ]:
+
+    V(X0 )    =      E(πS (aS0 |IS ,C0 ),πR (aR1 |C0 ,G(C0 ,aS0 ),IR1 ,...,IRM )) [(r0 + γδ(aR1 )Vλ (X1 )], (A3)
+
+                    1         M
+where Xt = [IS , IR   , ..., IR , Ct , Ct+1 ], t = 0, 1..., δ(·) is the Dirac delta function that returns 1 when
+the action is wait and 0 otherwise.
+The sender policy is parametrized as a Gaussian distribution,
+                           πS = N (µt , σ 2 ),   µt = hS (IS , Ct ),     σ 2 = c · I,                     (A4)
+such that aS0 can be written as
+                                       aS0 = µ0 + σ,  ∼ N (0, I).                                       (A5)
+Therefore, we can expand V(X0 ) as,
+              Z
+    V(X0 ) = πS (aS0 |C0 , IS )EπR (aR1 |C0 ,G(C0 ,aS0 ),IR1 ,...,IRM ) · [r0 + γδ(aR1 )Vλ (X1 )]daS0
+              Z
+            = p()EπR (aR1 |C0 ,G(C0 ,µ0 +σ),IR1 ,...,IRM ) · [r0 + γδ(aR1 )Vλ (X1 )]d
+
+             = E [EπR [r0 + γδ(aR1 )Vλ (X1 )]]                                                           (A6)
+E [·] is approximated with a point estimate. Since πR is a categorical distribution, we expand EπR as
+                                                    M
+                                                    X +1
+                  EπR [r0 + γδ(aR1 )Vλ (X1 ) =             p(ajR1 )[r0j + γδ(aR1 )Vλ (X1 )].              (A7)
+                                                     j=1
+
+Vλ (Xt ) in Eq. (A3) is an eligibility trace approximation of the ground-truth value function (Sutton
+and Barto, 2018). Considering the early termination in our setting, we set the time step when the
+receiver makes the prediction as Tchoice . When t is the time step less or equal than Tchoice , Vλ mixes
+Monte Carlo estimate at different roll-out lengths. Otherwise, we only have an estimated value
+vφ (Xt ).                                 PH−1
+                               (1 − λ) n=1 λn−1 VNn (Xt ) + λH−1 VNH (Xt )
+                               
+                  Vλ (Xt ) =                            if t ≤ Tchoice                              (A8)
+                               
+                               v (X )
+                                   φ    t               otherwise
+where H = Tchoice − t + 1, and VNk (Xt ) is the Monte Carlo estimate at k roll-out lengths. VNk (Xt ) =
+          Ph−1
+EπS ,πR [ n=t γ n−t rn + γ h−t δ(aRh )υφ (Xh )], with h = min(t + k, Tchoice ) being the maximal
+timestep. Due to the error reduction property Sutton and Barto (2018), the eligibility trace estimation
+Vλ (·) is less biased than vφ (·). When regressing vφ (Xt ) towards the bootstrapped Vλ (Xt ),
+                                                 X 1
+                         φ∗ = arg max EπS ,πR [         ||vφ (Xt ) − Vλ (Xt )||2 ].               (A9)
+                                    φ               t 2
+
+vφ (Xt ) will be improved towards the fixed point.
+
+D     Visualizing sketch evolution
+Visualizing the evolution process helps us understand what the agents have learned through commu-
+nication regarding different categories. By comparing the evolved sketches with the intermediate
+results, we can know (i) how the agents abstract the sketch, (ii) which parts of the visual concept they
+highlight, and (iii) which parts are de-emphasized. Fig. A2 to A4 show some evolution examples
+under different settings. Agents under max-step seem to abstract their drawings by repeatedly placing
+new strokes near old strokes, resulting in bold drawings. The number of strokes under sender-fixed
+gradually decreases, but the way of drawing will not change. Senders under one-step change more
+wildly, but cannot form a consistent drawing behavior. Overall, compared with the complete setting,
+agents under the control settings do not form patterns to draw sketches, which echoes their relatively
+low classification results.
+
+
+                                                      15
+                                          (a) complete example 1
+
+
+
+
+                                          (b) max-step example 1
+
+
+
+
+                                         (c) sender-fixed example 1
+
+
+
+
+                                             (d) one-step example 1
+Figure A2: Evolution of rabbit and giraffe under different settings. Compared to other settings, agents under
+complete setting consistently highlight the ears of rabbit and the neck of giraffe.
+
+
+
+
+                                                     16
+                                            (a) complete example 2
+
+
+
+
+                                            (b) max-step example 2
+
+
+
+
+                                          (c) sender-fixed example 2
+
+
+
+
+                                            (d) one-step example 2
+Figure A3: Evolution of cow and deer under different settings. The sketches of cow all form a “horn” shape
+at the left under complete setting, whereas others do not form this pattern. In complete setting, the sketches of
+deer converge to emphasize the antler of the deer. Some sketches under other settings also show a vertical line,
+but the ones in the complete are more consistent.
+
+
+
+
+                                                      17
+                                            (a) complete example 3
+
+
+
+
+                                            (b) max-step example 3
+
+
+
+
+                                          (c) sender-fixed example 3
+
+
+
+
+                                             (d) one-step example 3
+Figure A4: Evolution of horse and pig under different settings. In the complete setting, sketches of horse all
+show three vertical lines. For different instances of pig, agents all draw a single line on the right. We do not
+obverse obvious patterns in other settings.
+
+
+
+
+                                                      18
+

@@ -1,0 +1,30 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+
+# Large temp / third-party / raw outputs
+tmp/
+outputs/
+output/
+third_party/
+
+# Checkpoints & large binaries
+checkpoints*/
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npz
+*.whl
+*.tar.gz
+
+# Logs & LaTeX build artifacts
+*.log
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

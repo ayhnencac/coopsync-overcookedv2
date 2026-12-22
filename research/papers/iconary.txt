@@ -1,0 +1,1438 @@
+           Iconary: A Pictionary-Based Game for Testing Multimodal
+                    Communication with Drawings and Text
+   Christopher Clark∗         Jordi Salvador∗    Dustin Schwenk∗         Derrick Bonafilia∗
+                    †                  ∗                         ∗
+   Mark Yatskar              Eric Kolve        Alvaro Herrasti             Jonghyun Choi∗Γ
+   Sachin Mehta+           Sam Skjonsberg∗       Carissa Schoenick∗           Aaron Sarnat∗
+                           ∗+                         ∗+                  ∗
+   Hannaneh Hajishirzi          Aniruddha Kembhavi          Oren Etzioni      Ali Farhadi∗+
+    ∗                                                         +
+      Allen Institute for AI                                    University of Washington
+    †                                     Γ
+      University of Pennsylvania            Gwangju Institute of Science and Technology
+                                   chrisc@allenai.org
+                     Abstract                             truck swerving requires common-sense reasoning
+                                                          (the intent is to show slippery conditions, not to sug-
+     Communicating with humans is challenging
+     for AIs because it requires a shared under-
+                                                          gest drivers ought to begin swerving themselves).
+     standing of the world, complex semantics (e.g.,      Humans can easily adapt to these different modal-
+     metaphors or analogies), and at times multi-         ities, as well as use visual/symbolic tools (e.g.,
+     modal gestures (e.g., pointing with a finger, or     pointing with a finger, or an arrow in a diagram)
+     an arrow in a diagram). We investigate these         that cannot be used in a text-only context. To build
+     challenges in the context of Iconary, a collab-      and test AIs for this skill, we introduce the first task
+     orative game of drawing and guessing based           and large-scale dataset for multimodal communi-
+     on Pictionary, that poses a novel challenge for
+                                                          cation by creating Iconary, a game of drawing and
+     the research community. In Iconary, a Guesser
+     tries to identify a phrase that a Drawer is draw-    guessing based on Pictionary, along with a dataset
+     ing by composing icons, and the Drawer itera-        of games with human players, proposing automatic
+     tively revises the drawing to help the Guesser       and online game playing metrics, and constructing
+     in response. This back-and-forth often uses          proficient Iconary AIs.
+     canonical scenes, visual metaphor, or icon              In Iconary, one player (the Drawer) draws an
+     compositions to express challenging words,
+                                                          image for a phrase by arranging icons (including
+     making it an ideal test for mixing language and
+     visual/symbolic communication in AI. We pro-         the ability to rotate or change the sizes of icons) on
+     pose models to play Iconary and train them           a canvas, and a second player (the Guesser) guesses
+     on over 55,000 games between human play-             what phrase the drawing represents. We use icons
+     ers. Our models are skillful players and are         so we can focus on the high-level semantics of
+     able to employ world knowledge in language           the drawings, and to make the game easier to play
+     models to play with words unseen during train-       online. The Guesser then makes a series of attempts
+     ing. Elite human players outperform our mod-
+                                                          to guess the phrase using only the drawing. If the
+     els, particularly at the drawing task, leaving
+     an important gap for future research to ad-
+                                                          Guesser is unsuccessful, the Drawer can revise the
+     dress. We release our dataset, code, and evalu-      drawing, and the cycle repeats until time runs out
+     ation setup as a challenge to the community at       or the Guesser is successful. Figure 1 shows an
+     github.com/allenai/iconary.                          example of an Iconary game, played between a
+                                                          human player and our AI player.
+1 Introduction
+                                                             Iconary combines several key comprehension
+Communicating with humans is a long-standing              challenges. First, non-literal imagery, since most
+goal in AI, and has been studied in the context           words in our dataset do not have directly corre-
+of natural language for decades. Many of the key          sponding icons so players will often use visual
+challenges in this task, such as using a shared un- metaphor (e.g., a school bus and book for ‘text-
+derstanding of the world, commonsense reasoning, book’) or reference canonical examples (e.g., lit
+and metaphor are, however, not language-specific, and unlit light for ‘turning off’) to convey words.
+but are instead general-purpose tools that humans         Second, visual similarity, since icons can also be
+use when communicating through other modalities           composed to draw objects, such as using concen-
+as well. For example, understanding what means            tric circles to draw a dartboard. Third, annota-
+in a text conversation requires grasping metaphor         tions, because Drawers often use arrows, circles, or
+(it is unlikely to be literally suggesting one should     crosses to indicate motion or to guide the interpre-
+put on a party hat), or understanding a sign with a       tation of the image. Fourth, state tracking, because
+                                                       1864
+      Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing, pages 1864–1886
+                        November 7–11, 2021. c 2021 Association for Computational Linguistics
+                                            Rounds of Gameplay
+             First Drawing                    Intermediate Drawing                      Final Drawing
+ hand placing origami on a table
+
+
+
+
+          hand setting food on a table    hand placing something on a table   hand placing paper on a table
+          hand placing rolls on a table   hand placing rolls on a table       hand placing document on a table
+          hand placing sushi on a table   hand placing folds on a table       hand placing origami on a table
+
+
+ apprentice cook weighing food
+
+
+
+
+          man in kitchen chopping           male cook weighing food             child cook weighing food
+          person cooking with knives        young cook weighing food            adult cook weighing food
+          chef cook weighing food           chief cook weighing food            apprentice cook weighing food
+
+
+Figure 1: Examples of gameplay between human players and our models. Snapshots show the progression (left to
+right) of two games, with the human player guessing in the top row and drawing in the bottom. Guesses in each
+round are shown beneath the drawing for that round, and are color-coded (cyan=correctly, magenta=incorrectly
+guessed word). The first game shows TD RAWER drawing ‘origami’ with a sushi icon (presumably to indicate
+Japan), a turning icon and finally a paper icon once the human has guessed ‘folds’. The second game shows
+TG UESSER correctly guessing ‘apprentice’ by interpreting the icons for baby, adult and knife. The words ‘origami’
+and ‘apprentice’ do not appear in the training data for either model. See the appendix for more qualitative results.
+
+
+players need to remember what drawings/guesses             able to play impressively with human players
+have been already done (e.g., Drawers will often re-       on the O OD sets (41.7% and 62.9% win rates),
+draw/augment scenes they could tell confused the           demonstrating their ability to extract and integrate
+Guesser, or use annotations to guide the Guesser’s         world knowledge for unseen game-play words
+attention towards missed elements). Fifth, world           from language models. Figure 1 shows some
+knowledge, since models are tested on words not            interesting games played by our models with
+seen during training.                                      human partners on the O OD set.
+                                                              While our models are capable players, skilled
+   We present a large dataset for Iconary by having
+                                                           human players outperform them on the O OD sets (a
+human players play with each other – a collection
+                                                           smaller margin of 4.6% at guessing but a sizeable
+of 56k games in train, in-domain (I ND) dev and
+                                                           margin of 21.0% at drawing). An error analysis
+test sets with 5k games, and out-of-domain (O OD)
+                                                           shows that most errors occur for unseen words, par-
+dev and test sets with 1k and 3k games respectively
+                                                           ticularly verbs, compound words, and examples
+that contain words not seen during training.
+                                                           with complex drawings, such as those requiring
+   Our proposed models, TD RAWER and                       fine-grained positional information. Our quantita-
+TG UESSER, leverage world knowledge in the                 tive and qualitative analysis suggests ample room
+T5 (Raffel et al., 2020) pre-trained language model        for future research in this new, rich and complex
+and have been carefully adapted to draw and                domain.
+guess words not observed during training. We
+measure performance using automated metrics, 2 The Iconary Game and Dataset
+but our main results are shown by having our AIs
+play games with human players. TD RAWER and           2.1 Playing Iconary
+TG UESSER perform remarkably well on the I ND         Iconary is played using a web user interface (UI).
+sets (68.3% and 96.0% win rates), but are also        First, the Drawer is shown a short phrase and cre-
+                                                   1865
+  Composition                      47.5%, 64.0%    Annotations                     18.5%, 22.0%        Repurposing                     22.5%, 32.0%
+       A noun is drawn by composing multiple       Arrows, crosses, checkmarks, or circles guide       An icon is used to represent an object different
+       icons, such as drawing ‘sprinkler’ with a   interpretation, such as an arrow to indicate a       than its intended meaning, such as a scarf for
+        spray bottle, drop, and fountain icons.     part or crosses to specify incorrect options.         ‘scabbard’, or box + ring for ‘boxing ring’.
+
+
+
+
+                                      sprinkler                                                                                         child
+                                                                                     children
+                                      spraying                                                                                          pulling a
+                                                                                     skipping
+                                                                                                                                        sword from
+                                      water                                          jump rope
+                                                                                                                                        a sheath
+
+
+
+  Verb Arrows                      22.0%, 25.5%    Verb Icon                       41.0%, 25.5%        Verb Scene                      25.0%, 44.5%
+  The verb is indicated by using arrows to show    A single icon is used to indicate the verb, such        Multiple icons are arranged in a scene to
+                      motion.                      as hammer for ‘building’ or eyes for ‘reading’.                     indicate the verb.
+
+
+
+
+                                 ball                                                 reading a                                         judging a
+                                 bouncing                                             book at                                           lamb in a
+                                 on the floor                                         church                                            competition
+
+
+
+
+Figure 2: Examples of different drawing strategies found in our dataset. The proportion of games that use these
+methods in a sample from the I ND and O OD dev sets are shown on the top right of each panel.
+
+
+ates a drawing by selecting icons from a library                                              magnets          doorway            honking
+                                                                                             swerving             nun                floss
+and arranging them on a canvas. We include 1,205                                              roasting         skidding          beverages
+icons from the Noun Project1 that were chosen to                                             dreaming        dormitory            librarian
+cover a variety of common entities that would be                                              charcoal        cornfield           piloting
+                                                                                                rioter        stationary           winery
+difficult to draw using other icons. Icons can be                                           bookmarks         sampling           fireworks
+resized, rotated, and flipped as desired. Once fin-                                            lumber        photocopy            shipping
+                                                                                            unwrapping          freezer          recycling
+ished, the Drawer passes the turn to the Guesser.                                           motorcylist         tidying             waiter
+   The Guesser is shown the drawing and the phrase                                          receptionist     pharmacist             stylus
+with the non-stop words replaced by blanks, and                                               skewers         enchilada         graduating
+                                                                                                 diet          guitarist        lunchroom
+submits a series of guesses to the UI which indi-                                             cufflinks        padlocks           soaking
+cates which words were correct after each guess to                                            diploma        gunpowder          completing
+allow incremental progress. If the Guesser gives
+                                                                              Table 1: A random sample of 45 O OV words that are
+up, control is passed back to the Drawer who can
+                                                                              present in the O OD dev set, words like ‘graduating’ or
+modify their drawing in response to the guesses                               ‘bookmarks’ require creativity to draw with icons.
+made so far. This cycle repeats until the phrase
+is guessed or a 4-minute timeout is reached. The
+game UI is provided in the appendix.
+                                                                              like “believing" or “determination" that would be
+2.2      Phrases                                                              difficult to draw. We collect 41k phrases with 250
+                                                                              unique verbs, 2k other non-stop words, and an av-
+We collect phrases from two sources (see the ap-                              erage of 5.4 words.
+pendix for more details). First, we have crowdwork-
+                                                                              Second, we build out-of-domain (O OD) test
+ers turn image summaries from Imsitu (Yatskar
+                                                                           phrases that have out-of-vocabulary (O OV) words.
+et al., 2016) into short phrases. These summaries
+                                                                           To maintain the vocabulary size of our training data,
+are derived from FrameNet (Baker et al., 1998) and
+                                                                           we build these phrases by having in-house annota-
+consist of an action with the addition of one or more
+                                                                           tors modify phrases in the I ND test set rather than
+agents (e.g., people, animals), places (e.g., park,
+                                                                           holding out phrases with particular words from the
+office), or artifacts (e.g., computer, car) filling a va-
+                                                                           Imsitu phrases. First, we collect a list of candidate
+riety of verb-specific roles. We base our phrases on
+                                                                           O OV words by gathering unused words from Im-
+these summaries since they contain words that can
+                                                                           situ and a few other sources, and then manually fil-
+be depicted visually, i.e., they avoid abstract words
+                                                                           tering out words that could not plausibly be drawn.
+   1
+       https://thenounproject.com                                          The new O OV words are complex and diverse, see
+                                                                        1866
+  Dataset      Games   Phrases   Win    Off-by-One                        Rounds          Drawing Strategy
+                                                           Split
+                                                                   >= 2    >= 3 >= 4    Edit Add Redraw
+  Train        56k      34k      71.1      83.9
+  I ND Valid   5.1k     3.1k     75.1      87.5            I ND    33.3     9.4   1.9   31.5   45.0   23.5
+  I ND Test    4.7k     2.9k     76.8      88.3            O OD    65.6    23.8   4.5   25.5   38.5   36.0
+  O OD Valid   1.0k     0.8k     54.4      75.8
+  O OD Test    3.0k     2.3k     54.1      75.5        Table 3: Statistics for multi-drawing games in the I ND
+                                                       and O OD dev sets. The left three numeric columns
+Table 2: Dataset statistics. Off-by-one means the      show the percent of games with different numbers of
+Guesser was within one word of the target phrase.      drawings, the right three show the usage of different
+                                                       re-drawing strategies.
+Table 1 for a random sample. Second, annotators
+were given a test phrase and asked to write a new      most games use complex strategies to represent
+phrase that used one of the new words, at least one    the phrase; such as composing multiple icons to
+of the non-stop words from the original phrase, and    represent nouns, drawing small scenes for verbs,
+otherwise preserve as much of the original phrase      using annotations, or creatively re-purposing icons.
+as possible. We build 2.8k new O OD phrases with       The O OD dataset tends to include less common
+1.3k new words. Examples of drawings with these        nouns and verbs, and drawers adapt to this by using
+words can be found in the appendix.                    more complex strategies for those phrases.
+   The Imsitu phrases are divided into train, dev          Second, we study how Drawers revise their draw-
+and test sets. Additional filtering was done on dev    ings when the Guesser is unsuccessful. We label
+and test to remove ambiguous words, unusual de-        drawing revisions as either edit: re-arranging, re-
+scriptions and grammatical errors (removing about      moving, or re-sizing icons, or adding arrows or
+15%). The O OD phrases were divided into dev and       other annotations, add: adding new icons to offer
+test sets, see Table 2 for statistics.                 alternative visualizations or to hint at connections
+                                                       the Drawer missed, redraw: deleting and redraw-
+2.3   Collecting Iconary Games                         ing parts of a scene that confused the guesser. We
+We gather Iconary games for these phrases by pair-     make these labels exclusive by placing games into
+ing crowdworkers together to play on our UI. Over      the latter-most category that applies across all draw-
+900 players played almost 60,000 games (we al-         ing revisions in a game.
+lowed multiple games to be played for a phrase).           The results, and statistics for the use of multi-
+Workers qualify by winning a game with another         ple drawings, are shown in Table 3. We see that
+player, and we disqualify workers that have very       Drawers generally use a balanced mix of our iden-
+low win rates during data collection. We also          tified strategies and that the more challenging O OD
+heuristically filter out poor-quality games, such as   games tend to have more drawings.
+removing games with no guesses. Since the OOD
+games are our main target, we additionally filter      3     Models
+out games with players who had played less than       We propose TG UESSER and TD RAWER to play
+15 practice games, or that included a small number    Iconary. Both models condition on the cur-
+of players who had win rates far lower than the       rent game state, meaning the previous drawings,
+average, to ensure high quality.                      guesses and, for TD RAWER, the game phrase, and
+  Table 2 shows statistics for our 5 datasets. Hu-    then generate either text to guess the phrase (for
+mans have a high success rate for the I ND sets.      TG UESSER), or a sequence of special tokens that
+The O OD phrases prove more challenging, likely       encode a drawing (for TD RAWER).
+because they often use more advanced words that          Although this involves a visual modality, we pro-
+require more skill to draw and guess.                 pose to use language models for this task because
+                                                      (1) the icon names can be used to understand the
+2.4 Analysis                                          drawing and (2) Iconary often requires using word
+To better understand our dataset, we perform two      knowledge (e.g., mapping person and thumb icons
+analyses. First, we manually label occurrences of     to ‘hitchhiking’ or milk and ice cream icons to
+six non-exclusive drawing strategies in a sample of ‘milkshake’) that is known to be captured by these
+200 games from the I ND and O OD dev sets. The        models (Roberts et al., 2020). To do this, we en-
+results are shown in Figure 2. We observe that        code the game state as text and apply the T5 (Raffel
+                                                   1867
+Game State                                                  experiments found encoding positional information
+                                                            more precisely, or encoding earlier drawings if they
+         Drawing                     Phrase
+                                                            exist, did not improve performance when using T5.
+                        meteor destroying an observatory
+                                                               Next, we append the text ‘phrase:’ and, for each
+                              Previous Guesses              word in the target phrase, either an underscore or
+                         telescope watching an asteroid
+                                                            the correct word if it is known (see Figure 3, top).
+                           comet destroying an estate
+                                                            We experimented with encoding previous incorrect
+                                                            guesses but found it unnecessary as long as models
+                                                            are prevented from repeating those guesses during
+Phrase Encoding
+      drawing: huge comet, 2 smoke, telescope, huge dome.
+                                                            generation.
+      phrase: _ destroying an _.                               The target output is the game phrase. During
+           meteor destroying an observatory.
+                                                            generation, we constrain models to ensure the out-
+Fill-in-the-Blank Encoding                                  put contains the right number of words, includes
+      drawing: huge comet, 2 smoke, telescope, huge dome.
+      phrase: <extra_id_0> destroying a <extra_id_1>
+                                                            words that are known to be correct from previous
+           <extra_id_0> meteor <extra_id_1> observatory.    guesses, and exclude words that are known to be
+Drawer Encoding
+                                                            incorrect. This is non-trivial for wordpiece models,
+      meteor destroying* an* observatory.                   but we leave details in the appendix.
+            [ICON1058] [X10] [Y5] [SCALE5] [ROT0]
+            [MIRROR1] [ICON65] [X13] [Y10]…….
+                                                            3.2   Handling OOV Words
+Figure 3: Game state encoding for our models. For
+each encoding method, the upper text is the input and       We observe that naively trained models often gen-
+the lower text is the target output.                        erate words seen in the training data even when
+                                                            they do not match the drawing. To combat this, we
+                                                            propose several extensions to TG UESSER:
+et al., 2020) language model by treating the task
+as a text-to-text conditional generation task. Inter-       Rare Word Boosting: Based on a method from
+estingly, we find vision-and-language (V+L) mod-            controlled language generation (Ma et al., 2020;
+els (Tan and Bansal, 2019; Chen et al., 2020) to be         Ghosh et al., 2017), we boost the logit score of
+less effective, which might be because current V+L          wordpieces not seen during training. In particular,
+models have inferior language-related abilities (Iki        we add a fixed value (chosen as a hyperparmeter),
+and Aizawa, 2021), or because models trained on             to the log-probabilities of those wordpieces and
+photographic images are not well-suited to under-           then re-apply the softmax operator to get updated
+stand the non-literal imagery found in Iconary.             word-piece probabilities during generation.
+                                                            Fill-in-the-Blank Encoding: Following the T5
+3.1    Guesser
+                                                            pre-training format (Raffel et al., 2020), we encode
+To encode the game state for the Guesser, we first          the phrase using ‘extra_id’ tokens for sequences of
+construct a text description of the most recent draw-       unknown words instead of underscores and train
+ing. A description of each icon is built by incor-          the model to only predict the text that ought to re-
+porating the icon name, possibly the prefix ‘huge’,         place those tokens. Figure 3 contains an example.
+‘large’, ‘small’ and ‘tiny’ based on the icon’s size        We expect this will better enable the model to lever-
+relative to the other icons, the prefix ‘rotated’ if the    age pre-trained knowledge of unseen words; and
+icon is rotated, and the prefix ‘flipped’ if the icon       this does provide improvements (See Table 6).
+is reflected. We handle straight arrows as a spe-
+                                                           Early Stopping: We find training for only one
+cial case by encoding them as ‘[left/right/up/down]
+                                                           epoch beneficial on the O OD sets, possibly be-
+arrow’ depending on their orientation. The text
+                                                           cause more training causes the model to forget
+description is then a list of these icons sorted from
+                                                           about words learned during pre-training, but are
+left to right. To keep the result compact for com-
+                                                           still needed in the O OD test sets, due to catastrophic
+plex scenes, such as a forest drawn with many tree
+                                                           forgetting (French, 1999).
+icons, if multiple icons have the same text descrip-
+tion we only produce that description once and add         Embed Freezing: The word-piece embeddings are
+a number prefix to show the count. We use this             frozen to help ensure the model can effectively use
+simplified encoding scheme because preliminary wordpieces that were not in the training data.
+                                                        1868
+3.3    Drawer                                           or an AI.
+The Drawer’s input is the game phrase, marked              Evaluation is complicated by the fact AIs can
+with asterisks to show which words have already         make more guesses/drawings than human players
+been guessed. The output encodes icons with six         since they play faster. To control for this, we mea-
+special tokens, each drawn from a set of new to-        sure performance after a fixed number of guesses
+kens added to T5’s vocabulary and initialized with      (for Guessers) and a fixed number of drawings (for
+random embeddings, one indicating the icon name,        Drawers). We measure the Win Rate, meaning
+and five indicating the quantized x coordinate, y       whether the Guesser correctly guesses the game
+coordinate, scale, rotation and reflection (quantized   phrase. We also measure the Soft Win Rate, com-
+with 32, 16, 11, 8 and 2 buckets respectively). The     puted as whether the guesser guesses the exact
+full output is a sequence of such icons (see Fig-       phrase for phrases of length 2 or less, misses one
+ure 3). Icons are generated in the order used by        word or less for phrases of length 3-5, and misses
+the human player (we experimented with other or-        two words or less for phrases with 6 or more words.
+derings, and found them to be less or equally ef-       For O OD games, the game is only considered a soft
+fective), and we mask the output logits to ensure a     win if at least one of the unseen words is guessed
+valid drawing is produced during generation. We         since that is the focus of our evaluation (denoted as
+propose two additions to help models adapt to this      Soft Win∗ in tables).
+output format:                                             We do not do AI/AI evaluations since we find
+                                                        AI players can often win with drawings that would
+Special Token Initialization: Icon tokens are ini-      not be understandable to human players.
+tialized by averaging the embeddings of the word-
+pieces of their names, and quantized tokens are         4.2   Automatic Evaluation Metrics
+initialized with the embedding of numbers (the first
+x-coordinate special token is initialized with the      Gathering human/AI games is challenging since
+embedding for ‘1’, the second for ‘2’, etc.). This      it requires human players with experience playing
+gives the model some prior knowledge of what            Iconary. To facilitate automatic evaluation, we pro-
+the icons are, and a sense of ordering among the        pose two metrics for both the Guesser and Drawer
+quantized tokens (Wallace et al., 2019).                that can be computed using human/human games.
+
+Constrained Training: The output masking used           Win: Whether the Guesser can win from game
+during generation is applied during training so the     states in human/human games. The Guesser gener-
+model does not need to learn the output format.         ates five guesses for each drawing in a game where
+                                                        it is allowed to see the previous drawings, previ-
+4     Experimental Setup                                ous guesses made for those drawings by the human
+                                                        player, and its own previous guesses. Any word
+In this section, we specify our metrics and base-       the model generates that does not appear in guesses
+lines. We use T5-3B for TG UESSER, but T5-Large         for previous drawings is considered guessed. The
+for TD RAWER since it generates longer sequences        game is won if all words are guessed. Note this
+and therefore uses more memory. Other hyperpa-          is a pessimistic metric because models do not get
+rameters and training details are in the appendix.      second chances to guess words after they are identi-
+                                                        fied by the human Guesser, but we expect it to be a
+4.1    Human/AI Metrics                                 reasonable proxy for success in human/AI games.
+The best test of Iconary models is playing with hu- Soft Win: As above, except we evaluate the
+man players. When playing with human players, AI       Guesser’s guessed words on the same soft win met-
+Guessers make up to 5 guesses a drawing since that     ric we use for human/AI games.
+is typical for human Guessers. To ensure diverse
+Drawings from AI Drawers, we sample a drawing          Icon F1: Treating drawings as bags of icons, we
+from the model’s conditional distribution instead of   measure the F1 overlap score between human and
+using beam search if beam search yields a drawing      computer drawings. We only use the initial draw-
+with the same icons as a previous drawing (if the      ings for each phrase, and we take the maximum
+sample is still similar to a previous drawing, we      F1 over all human drawings if there are multiple
+use it anyway). Human players use the same UI          human games for a phrase.
+and are not told whether they are playing a human      Drawing Perplexity: For models that use the same
+                                                    1869
+                            I ND             O OD                                  I ND             O OD
+    Model                                                   Model
+                      Win          Soft   Win    Soft∗                        Icon F1 Per.     Icon F1 Per.
+    TG UESSER         84.25    97.62      37.39   44.06     TD RAWER           58.04    3.84    40.34    4.89
+    TG UESSER-IND     85.91    98.55      22.67   27.24     TD RAWER-Base      58.06    3.95    39.18    5.05
+    TG UESSER-Large   79.34    97.09      33.30   40.61     BART Drawer        55.07    3.67    36.64    4.67
+    BART Guesser      78.84    96.69      27.07   34.48     Transformer        58.19      -     35.78      -
+    Transformer       79.89    93.64       0.00    0.00
+                                                          Table 5: Automatic evaluation metrics on the test sets
+Table 4: Automatic evaluation metrics on the test sets    for TD RAWER and our baselines2 .
+for TG UESSER and our baselines.
+
+
+method of encoding the drawing, we compare                against an AI Drawer) is a human player in the top
+the perplexity of each human drawing, averaged            quartile of win rates in human/human games. We
+over all drawings per game, then averaged over all        ran experiments on all four models simultaneously,
+games in the corpus.                                      assigning workers to models randomly, and using
+4.3    Baselines                                          the same set of 300 phrases randomly selected from
+                                                          the O OD test set for each model.
+We use the following baselines:
+TGuesser-Large/T5Drawer-Base:           Identical            Results are shown in Figure 4 (see appendix
+models but with smaller versions of T5.                   for tables). We cut off games at 20 guesses for
+                                                          Guessers, and 4 drawings for Drawers, since that is
+BART Guesser/Bart Drawer: Identical models                the most human players can typically accomplish in
+with the BART language model (Lewis et al., 2020).        a game (<1% of human/human games are longer).
+For BART Guesser, we adapt the fill-in-the-blank          At 20 guesses TG UESSER has a win rate of 62.9%,
+encoding scheme to generate a copy of the input           which impressively out-performs the average hu-
+with the mask tokens replaced, instead of only gen-       man player by 9 points, but is still 5 points behind
+erating the masked-out tokens, to match BART’s            elite human players. The gap is larger when using
+pre-training format.                                      the soft win metric, primarily because that metric
+Transformer Guesser/Transformer Drawer:                   requires guessing the O OV word, which is unsur-
+We train a transformer-based model (Vaswani et al.,       prisingly more challenging. There is a large gap be-
+2017) on this task that does not use a pre-trained        tween TG UESSER and TG UESSER-IND, showing
+language model. This model also encodes the               our O OV improvements were critical for success.
+drawings as a sequence of special tokens during
+                                                             Drawing is more challenging than guessing. At 4
+both decoding and encoding, in which case we
+                                                          drawings TD RAWER wins 41.7% of games, which
+find it important to apply a data-augmentation
+                                                          is significant given the need to draw O OV words. It
+strategy to help the model learn mappings between
+                                                          also outperforms the Transformer baseline suggest-
+icons and words they might be used for. See the
+                                                          ing that using T5 did help for O OV words. Human
+appendix for details.
+                                                          players, particularly elite players, perform much
+TGuesser-IND: TG UESSER without the O OD                  better, indicating a sizeable opportunity for future
+adaptations specified in Section 3.2.                     research.
+5     Results                                                  We run the same experiment on 300 I ND test
+                                                             phrases using the same pool of annotators, details
+5.1 Human/AI Results
+                                                             are in the appendix. We find our models do much
+Our models and two baselines played 300 games of             better, TG UESSER has a win rate of 96.0% and
+Iconary with the same crowdworkers used to build             TD RAWER has a win rate of 68.3% at 20 guesses
+our dataset. We evaluate performance on win rate             and 4 drawings. Human teams on our I ND test and
+and soft win rate (see Section 4.1). We compare              dev sets get 75.9% for both drawing and guess-
+against human/human games, and games with elite              ing. These numbers are not directly comparable
+human players where either the Guesser (if compar- since our human/human games used different an-
+ing against an AI Guesser) or Drawer (if comparing           notators, but they still make it clear TG UESSER is
+   2
+     Due to output format incompatibility, we do not report  better than human players, and TD RAWER is more
+drawing perplexity for the Transformer baseline.             comparable to human players, on the I ND phrases.
+                                                          1870
+                  A: Guesser Win Rate     B: Guesser Soft Win Rate                         C: Drawer Win Rate       D: Drawer Soft Win Rate
+
+           0.6                                                                   0.6
+
+
+Win Rate                                                              Win Rate
+           0.4                                                                   0.4
+
+           0.2                                                                   0.2
+
+           0.0                                                                   0.0
+                 1    5     10 15 20 1 5            10 15        20                    1        2         3       4 1      2        3           4
+                     Number of Guesses       Number of Guesses                              Number of Drawings         Number of Drawings
+                         Elite Human Players    TGuesser                                           Elite Human Players      TDrawer
+                         Human Players          TGuesser-IND                                       Human Players            Transformer
+
+Figure 4: Win rates of our models (TG UESSER on the left and TD RAWER on the right) when playing Iconary with
+human players on phrases from the O OD test set, as more guesses or drawings are used. Graphs with dashed lines
+show the soft win rate.
+
+
+5.2              Error Analysis                                                  Model
+                                                                                                                  I ND             O OD
+                                                                                                            Win          Soft   Win    Soft∗
+We manually annotate 100 unsuccessful games for
+                                                                                 TG UESSER-Large            78.96    95.92      32.00   39.28
+both TD RAWER and TG UESSER (qualitative ex-                                     TG UESSER-Base             70.72    93.03      26.36   34.05
+amples are in the appendix). For TG UESSER, we                                   3 Epochs                   82.05    96.61      29.85   34.97
+find 35% of errors were on relatively simple scenes                              No Boost                   83.14    96.67      26.05   29.64
+                                                                                 No Fill-in-the-Blank       82.17    96.89      29.64   34.46
+where the model guessed related words, but misses                                No Modifiers               76.77    95.06      31.49   38.67
+the key association. Other errors occur with scenes                              Names Only                 74.45    94.48      29.74   35.90
+that used visual similarity (15%), relied on fine-
+grained positional information (13%), had com-                          Table 6: Guesser ablations on the dev sets. Ab-
+pound words drawn one part at a time (8%), and                          lations use T5-Base instead of T5-Large, train for
+                                                                        3 epochs instead of 1, remove O OV boosting, re-
+other complex scenes (17%). Only 3% of cases did
+                                                                        move fill-in-the-blank encoding, remove modifiers like
+not involve the O OV words, and 8% were clearly                         large/small/rotated from icon names, or use icons
+deficient drawings.                                                     names in a randomized order to encode the drawing.
+   We find TD RAWER fails to draw anything for
+ O OV words in 32% of cases, particularly for verbs,
+possibly because it has learned some verbs do not                       the large training set provides enough examples
+need cues beyond the related nouns (e.g., ‘driving’                     of humans drawing for it to memorize common
+in ‘person driving a car’). Half the time it draws                      drawing strategies or the I ND words. However, the
+something related to the O OV words, but that is not                    model is unable to learn to predict O OD words (ap-
+sufficient for it to be identified (e.g., ‘money’ for                   plying O OV boosting for this model only resulted
+hiring, but without anything to distinguish it from                     in incoherent output).
+‘buy’ or ‘sell’). Only 12% of unsuccessful games                           Table 5 shows the Drawer results. We find
+had non-O OV word drawing errors, and 6% were                           TD RAWER benefits somewhat from using a large
+reasonable drawings.                                                    language model, and that the Transformer baseline
+                                                                        is again effective on I ND data but poor on O OD
+5.3              Automatic Evaluation Metrics Results                   data. BART Drawer shows better perplexity but
+We also evaluate our models with automatic met-                         significantly worse icon overlap.
+rics on the test sets. Table 4 shows the Guesser
+results. We find that using T5-3B (compared to T5- 5.4 Ablations
+Large) is quite important. Also, consistent with our We ablate our design choices in more detail using
+human/AI results the O OD optimizations result in      automatic metrics on the dev sets. Table 6 shows
+a full 15 point gain in performance. The Trans- the Guesser ablations, we use TG UESSER-Large
+former baseline falls behind the I ND optimized        to reduce computational expense. Our improve-
+model, and both models on the soft win metric. ments are impactful with up to 10 points gained
+Its performance is still reasonable, likely because    through O OV boosting. Icon modifiers help I ND
+                                                    1871
+    Model
+                             I ND            O OD           produce images from text has been studied for cap-
+                        Icon F1 Per.    Icon F1 Per.        tions (Cho et al., 2020), image specifications (Reed
+    TD RAWER            57.37   3.89     39.96    4.83      et al., 2016), and dialogue (Sharma et al., 2018).
+    TD RAWER-Base       57.46   4.01     39.01    4.98
+    No Icon Init        47.33   4.77     31.81    5.96
+                                                            Unlike in these works, the drawings in Iconary are
+    No Num. Init        57.04   4.09     38.58    5.05      not photographic and constructed to communicate
+    No Icon/Num. Init   44.85   4.84     28.49    5.99      a phrase. As a result, they can be non-literal and
+    No Train Const.     56.06   4.12     39.17    5.20
+                                                            deictic, which makes understanding them a signifi-
+Table 7: Drawer ablations on the dev sets. Ablations
+                                                            cantly different challenge.
+use T5-Base instead of T5-Large, remove icon, quan-            Using a pre-trained language model to under-
+tized token, or both initializations, or remove training-   stand mixed language and visual input has been
+time formatting constraints (see Section 3.3).              considered by Marasović et al. (2020), who use fea-
+                                                            tures produced by object detectors or other visual
+                                                            understanding systems as input to GPT-2 (Radford
+but not O OD, which suggests the model struggles
+                                                            et al., 2019) to generate natural language rationales.
+to make use of modifiers for unseen words, how-
+                                                            Scialom et al. (2020) also show BERT (Devlin
+ever just treating the drawing as a set of icon names
+                                                            et al., 2019) can be trained for Visual Question
+clearly harms performance. Fill-in-the-blank en-
+                                                            Generation (Mostafazadeh et al., 2016). We also
+coding is also impactful, suggesting using an en-
+                                                            find combining high-level visual features with a
+coding scheme similar to the pre-training one is
+                                                            pre-trained language model is an effective way to
+effective for O OD generalization. Unsurprisingly,
+                                                            generate visually relevant text, although again our
+many of these optimizations reduce I ND perfor-
+                                                            focus is on drawings rather than photographs.
+mance because they increase the usage O OV words,
+                                                               Figurative text is well studied (Leong et al.,
+which never appear in the I ND dev sets. Table 7
+                                                            2018; Veale et al., 2016; Shutova et al., 2016), but
+shows the Drawer ablations. Our initialization strat-
+                                                            non-literal imagery has mostly only been explored
+egy proves to be critical, which suggests it is what
+                                                            in the context of parsing charts or diagrams. This
+allows TD RAWER to leverage the T5 parameter ini-
+                                                            includes food webs (Mitra et al., 2018), science
+tialization even though it does not output natural
+                                                            diagrams (Kembhavi et al., 2016), charts (Kafle
+language. We also get a modest boost by training
+                                                            et al., 2018) or for geometry problems (Seo et al.,
+with the formatting constraints.
+                                                            2014). While this can involve related skills like
+6     Related Work                                          understanding arrows or using icons to represent
+                                                            concepts, diagrams are usually used to convey tech-
+There is a long history of using games as a testbed         nical information and therefore are unlikely to use
+for AI. Traditionally these have been adversarial           things like visual metaphor, scenes, or icon compo-
+strategy games like Chess (Silver et al., 2018),            sitions to signal words.
+Go (Silver et al., 2016), and many others (Moravcík            The back-and-forth of Iconary follows a dia-
+et al., 2017; Vinyals et al., 2017; Mnih et al., 2013)      logue structure where the Guesser is seeking infor-
+A few cooperative games have been studied, like             mation from the Drawer. A similar format can be
+Codenames (Kim et al., 2019) or Hanabi (Walton-             found in dialogue QA datasets (Reddy et al., 2019;
+Rivers et al., 2019), that are similar to Iconary in        Choi et al., 2018; Aliannejadi et al., 2019), and
+that they require players to communicate in order           task-oriented dialogue in general similarly requires
+to achieve a shared goal. However, those games              understanding the intent of a human communica-
+severely limit means of communication, whereas              tor (Young et al., 2013; Chen et al., 2017). Iconary,
+Iconary allows a rich variety of communication              however, makes this a multimodal process.
+strategies through the use of drawings, and con-
+tains language beyond single words.                     7 Conclusion
+   Relating text to visual imagery has also been
+                                                        We have presented the game Iconary, a large dataset
+studied in many forms (Antol et al., 2015; Suhr
+                                                        of human/human games, and our proposed Iconary
+et al., 2019). Generating text that describes visual
+                                                        models. This represents the first test for complex
+input, as done in Iconary, has been studied in visual
+                                                        multimodal communication between humans and
+dialog (Das et al., 2017), image captioning (Chen
+                                                        AIs, and is left as an open challenge to the commu-
+et al., 2015; Young et al., 2014), and describing
+                                                        nity.
+videos (Aafaq et al., 2019). Training models to
+                                                     1872
+References                                                Matt Gardner, Joel Grus, Mark Neumann, Oyvind
+                                                           Tafjord, Pradeep Dasigi, Nelson F. Liu, Matthew
+Nayyer Aafaq, Ajmal Mian, Wei Liu, Syed Zulqarnain         Peters, Michael Schmitz, and Luke S. Zettlemoyer.
+  Gilani, and Mubarak Shah. 2019. Video Descrip-           2017. AllenNLP: A Deep Semantic Natural Lan-
+  tion: A Survey of Methods, Datasets, and Evaluation      guage Processing Platform. Computing Research
+  Metrics. In ACM Computing Surveys (CSUR).                Repository, arXiv:1803.07640.
+
+Mohammad Aliannejadi, Hamed Zamani, Fabio                 Sayan Ghosh, Mathieu Chollet, Eugene Laksana,
+ Crestani, and W Bruce Croft. 2019.       Asking            Louis-Philippe Morency, and Stefan Scherer. 2017.
+ Clarifying Questions in Open-Domain Information-           Affect-LM: A Neural Language Model for Cus-
+ Seeking Conversations. In SIGIR.                           tomizable Affective Text Generation. In ACL.
+
+Stanislaw Antol, Aishwarya Agrawal, Jiasen Lu, Mar-       Edouard Grave, Piotr Bojanowski, Prakhar Gupta, Ar-
+   garet Mitchell, Dhruv Batra, C Lawrence Zitnick,         mand Joulin, and Tomas Mikolov. 2018. Learning
+   and Devi Parikh. 2015. Vqa: Visual Question An-          word vectors for 157 languages. In LREC.
+   swering. In ICV.
+                                                          Taichi Iki and Akiko Aizawa. 2021. Effect of Vision-
+Collin F. Baker, Charles J. Fillmore, and John B. Lowe.     and-Language Extensions on Natural Language Un-
+  1998. The Berkeley FrameNet Project. In ACL.              derstanding in Vision-and-Language Models. Com-
+                                                            puting Research Repository, arXiv:2104.08066.
+Hongshen Chen, Xiaorui Liu, Dawei Yin, and Jiliang
+  Tang. 2017. A Survey on Dialogue Systems: Recent        Kushal Kafle, Brian Price, Scott Cohen, and Christo-
+  Advances and New Frontiers. Acm Sigkdd Explo-             pher Kanan. 2018. DVQA: Understanding Data Vi-
+  rations Newsletter.                                       sualizations Via Question Answering. In CVPR.
+
+Xinlei Chen, Hao Fang, Tsung-Yi Lin, Ramakr-              Aniruddha Kembhavi, Mike Salvato, Eric Kolve, Min-
+  ishna Vedantam, Saurabh Gupta, Piotr Dollár, and          joon Seo, Hannaneh Hajishirzi, and Ali Farhadi.
+  C Lawrence Zitnick. 2015. Microsoft COCO Cap-             2016. A Diagram is Worth a Dozen Images. In
+  tions: Data Collection and Evaluation Server. Com-        ECCV.
+  puting Research Repository, arXiv:1504.00325.
+                                                          Andrew Kim, Maxim Ruzmaykin, Aaron Truong, and
+Yen-Chun Chen, Linjie Li, Licheng Yu, Ahmed                 Adam Summerville. 2019. Cooperation and code-
+  El Kholy, Faisal Ahmed, Zhe Gan, Yu Cheng, and            names: Understanding natural language processing
+  Jingjing Liu. 2020. Uniter: UNiversal Image-TExt          via codenames. In Proceedings of the AAAI Confer-
+  Representation Learning. In ECCV.                         ence on Artificial Intelligence and Interactive Digi-
+                                                            tal Entertainment.
+Jaemin Cho, Jiasen Lu, Dustin Schwenk, Hannaneh
+   Hajishirzi, and Aniruddha Kembhavi. 2020. X-           Diederik P Kingma and Jimmy Ba. 2015. Adam: A
+   LXMERT: Paint, Caption and Answer Questions              Method for Stochastic Optimization. In ICLR.
+   with Multi-Modal Transformers. In EMNLP.
+                                                          Chee Wee (Ben) Leong, Beata Beigman Klebanov, and
+Eunsol Choi, He He, Mohit Iyyer, Mark Yatskar, Wen-         Ekaterina Shutova. 2018. A Report on the 2018
+  tau Yih, Yejin Choi, Percy Liang, and Luke Zettle-        VUA Metaphor Detection Shared Task. In Proceed-
+  moyer. 2018. QuAC: Question Answering in Con-             ings of the Workshop on Figurative Language Pro-
+  text. In EMNLP.                                           cessing.
+
+Abhishek Das, Satwik Kottur, Khushi Gupta, Avi            Mike Lewis, Yinhan Liu, Naman Goyal, Mar-
+  Singh, Deshraj Yadav, José M.F. Moura, Devi               jan Ghazvininejad, Abdelrahman Mohamed, Omer
+  Parikh, and Dhruv Batra. 2017. Visual Dialog. In          Levy, Veselin Stoyanov, and Luke Zettlemoyer.
+  CVPR.                                                     2020. BART: Denoising Sequence-to-Sequence Pre-
+                                                            training for Natural Language Generation, Transla-
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and               tion, and Comprehension. In ACL.
+   Kristina Toutanova. 2019. BERT: Pre-training of
+   Deep Bidirectional Transformers for Language Un-       Xinyao Ma, Maarten Sap, Hannah Rashkin, and Yejin
+   derstanding. In NAACL.                                   Choi. 2020. PowerTransformer: Unsupervised Con-
+                                                            trollable Revision for Biased Language Correction.
+Christiane Fellbaum. 2010. WordNet. In Theory and           In EMNLP.
+  applications of ontology: computer applications.
+  Springer.                                               Ana Marasović, Chandra Bhagavatula, Jae sung Park,
+                                                            Ronan Le Bras, Noah A. Smith, and Yejin Choi.
+Robert M French. 1999. Catastrophic Forgetting in           2020. Natural Language Rationales with Full-Stack
+  Connectionist Networks. Trends in cognitive sci-          Visual Reasoning: From Pixels to Semantic Frames
+  ences.                                                    to Commonsense Graphs. In EMNLP.
+                                                      1873
+Jean-Baptiste Michel, Yuan Kui Shen, Aviva Presser       Shikhar Sharma, Dendi Suhubdy, Vincent Michalski,
+   Aiden, Adrian Veres, Matthew K Gray, Joseph P           Samira Ebrahimi Kahou, and Yoshua Bengio. 2018.
+   Pickett, Dale Hoiberg, Dan Clancy, Peter Norvig,        ChatPainter: Improving Text to Image Generation
+   Jon Orwant, et al. 2011. Quantitative Analysis of       Using Dialogue. ICLR Workshop.
+   Culture Using Millions of Digitized Books. Science.
+                                                         Noam Shazeer and Mitchell Stern. 2018. Adafactor:
+Arindam Mitra, Chitta Baral, and Peter Clark. 2018.        Adaptive Learning Rates with Sublinear Memory
+  Knowledge Representation and Reasoning in An-            Cost. In ICML.
+  swering Science Questions: A Case Study for Food
+  Web Questions. In Knowledge Representation and         Ekaterina Shutova, Douwe Kiela, and Jean Maillard.
+  Reasoning.                                               2016. Black Holes and White Rabbits: Metaphor
+                                                           Identification with Visual Features. In NAACL.
+Volodymyr Mnih, Koray Kavukcuoglu, David Silver,         David Silver, Aja Huang, Chris J. Maddison, Arthur
+  Alex Graves, Ioannis Antonoglou, Daan Wierstra,          Guez, Laurent Sifre, George van den Driessche, Ju-
+  and Martin Riedmiller. 2013. Playing Atari With          lian Schrittwieser, Ioannis Antonoglou, Vedavyas
+  Deep Reinforcement Learning. In NeurIPS Deep             Panneershelvam, Marc Lanctot, Sander Dieleman,
+  Learning Workshop.                                       Dominik Grewe, John Nham, Nal Kalchbrenner,
+Matej Moravcík, Martina Schmid, Neil Burch, Vil-           Ilya Sutskever, Timothy P. Lillicrap, Madeleine
+ iam Lisý, Dustin Morrill, Nolan Bard, Trevor Davis,       Leach, Koray Kavukcuoglu, Thore Graepel, and
+ Kevin Waugh, Michael Johanson, and Michael H.             Demis Hassabis. 2016. Mastering the game of Go
+ Bowling. 2017. DeepStack: Expert-level artificial         with deep neural networks and tree search. Nature,
+ intelligence in heads-up no-limit poker. Science,         529.
+ 356.                                                    David Silver, Thomas Hubert, Julian Schrittwieser,
+                                                           Ioannis Antonoglou, Matthew Lai, Arthur Guez,
+Nasrin Mostafazadeh, Ishan Misra, Jacob Devlin, Mar-
+                                                           Marc Lanctot, Laurent Sifre, Dharshan Kumaran,
+  garet Mitchell, Xiaodong He, and Lucy Vander-
+                                                           Thore Graepel, Timothy P. Lillicrap, Karen Si-
+  wende. 2016. Generating natural questions about an
+                                                           monyan, and Demis Hassabis. 2018. A general re-
+  image. In ACL.
+                                                           inforcement learning algorithm that masters chess,
+Jeffrey Pennington, Richard Socher, and Christopher        shogi, and Go through self-play. Science, 362.
+   Manning. 2014. GloVe: Global Vectors for Word         Alane Suhr, Stephanie Zhou, Ally Zhang, Iris Zhang,
+   Representation. In EMNLP.                               Huajun Bai, and Yoav Artzi. 2019. A Corpus for
+                                                           Reasoning about Natural Language Grounded in
+Alec Radford, Jeff Wu, Rewon Child, David Luan,
+                                                           Photographs. In ACL.
+  Dario Amodei, and Ilya Sutskever. 2019. Language
+  Models are Unsupervised Multitask Learners. Tech-      Hao Tan and Mohit Bansal. 2019. LXMERT: Learn-
+  nical report, OpenAI.                                    ing Cross-Modality Encoder Representations from
+                                                           Transformers. In EMNLP.
+Colin Raffel, Noam Shazeer, Adam Roberts, Katherine
+  Lee, Sharan Narang, Michael Matena, Yanqi Zhou,        Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob
+  Wei Li, and Peter J. Liu. 2020. Exploring the Lim-       Uszkoreit, Llion Jones, Aidan N Gomez, Lukasz
+  its of Transfer Learning with a Unified Text-to-Text     Kaiser, and Illia Polosukhin. 2017. Attention is All
+  Transformer. JMLR.                                       You Need. In NeurIPS.
+Siva Reddy, Danqi Chen, and Christopher D. Manning.      Tony Veale, Ekaterina Shutova, and Beata Beigman
+   2019. CoQA: A Conversational Question Answer-           Klebanov. 2016. Metaphor: A Computational Per-
+   ing Challenge. In ACL.                                  spective. Synthesis Lectures on Human Language
+                                                           Technologies.
+Scott Reed, Zeynep Akata, Santosh Mohan, Samuel
+  Tenka, Bernt Schiele, and Honglak Lee. 2016.           Oriol Vinyals, Timo Ewalds, Sergey Bartunov, Petko
+  Learning What and Where to Draw. In NeurIPS.             Georgiev, Alexander Sasha Vezhnevets, Michelle
+                                                           Yeo, Alireza Makhzani, Heinrich Küttler, John Aga-
+Adam Roberts, Colin Raffel, and Noam Shazeer. 2020.        piou, Julian Schrittwieser, John Quan, Stephen
+  How Much Knowledge Can You Pack Into the Pa-             Gaffney, Stig Petersen, Karen Simonyan, Tom
+  rameters of a Language Model? In EMNLP.                  Schaul, Hado van Hasselt, David Silver, Timothy P.
+                                                           Lillicrap, Kevin Calderone, Paul Keet, Anthony
+Thomas Scialom, Patrick Bordes, Paul-Alexis Dray, Ja-      Brunasso, David Lawrence, Anders Ekermo, Jacob
+  copo Staiano, and Patrick Gallinari. 2020. What          Repp, and Rodney Tsing. 2017. StarCraft II: A
+  BERT Sees: Cross-Modal Transfer for Visual Ques-         New Challenge for Reinforcement Learning. ArXiv,
+  tion Generation. In International Conference on          abs/1708.04782.
+  Natural Language Generation.
+                                                         Eric Wallace, Yizhong Wang, Sujian Li, Sameer Singh,
+Min Joon Seo, Hannaneh Hajishirzi, Ali Farhadi, and         and Matt Gardner. 2019. Do NLP Models Know
+  Oren Etzioni. 2014. Diagram Understanding in Ge-          Numbers? Probing Numeracy in Embeddings. In
+  ometry Questions. In AAAI.                               EMNLP.
+                                                     1874
+Joseph Walton-Rivers, Piers R Williams, and Richard
+   Bartle. 2019. The 2018 Hanabi Competition. In
+  2019 IEEE Conference on Games.
+Mark Yatskar, Luke Zettlemoyer, and Ali Farhadi.
+ 2016. Situation Recognition: Visual Semantic Role
+ Labeling for Image Understanding. In CVPR.
+Peter Young, Alice Lai, Micah Hodosh, and Julia Hock-
+  enmaier. 2014. From image descriptions to visual
+  denotations: New similarity metrics for semantic in-
+  ference over event descriptions. In TACL.
+Steve Young, Milica Gašić, Blaise Thomson, and Ja-
+   son D Williams. 2013. Pomdp-Based Statistical
+   Spoken Dialog Systems: A Review. IEEE.
+Rowan Zellers and Yejin Choi. 2017. Zero-Shot Ac-
+  tivity Recognition with Verb Attribute Induction. In
+  EMNLP.
+
+
+
+
+                                                     1875
+Appendix -
+Iconary: A Pictionary-based Game for Testing Multimodal Communication with Drawings and Text
+
+    The appendix includes the following sections:       E.1   In-Domain Phrases
+                                                        Our primary source of game phrases is de-
+    • Sec A - Qualitative Results                       rived from the image summaries from the Imsitu
+    • Sec B - Training Data Characteristics             dataset (Yatskar et al., 2016). For each summary,
+                                                        we present crowd workers with the verb, one or
+    • Sec C - Out of Vocabulary Words                   more of the associated entities, and ask them to
+    • Sec D - Iconary UI                                produce a short phrase using those elements. The
+                                                        UI for this task is shown in Figure 6. We use this
+    • Sec E - Constructing iconary phrases              process to construct about 41k phrases from 23k
+    • Sec F - Constraining the Guesser Output           frames (a frame can produce multiple phrases de-
+                                                        pending on the subset of entities used). Phrases
+    • Sec G - Training Details                          are on average 5.4 words in length and contain 250
+    • Sec H - Table of Human/AI Results                 unique verbs and 2,000 other non-stop words.
+                                                           We hold out 3.5k of these phrases for the I ND
+    • Sec I - Baseline Transformer Models               test and validation set, ensuring phrases derived
+                                                        from the same Imsitu frame are always in the same
+A     Qualitative Results                               set. An author of this paper did an additional
+                                                        round of filtering on the test and validation phrases
+Here we present more qualitative results for hu-        to remove any that contained potentially ambigu-
+man/AI games. Figure 1 shows games where the            ous words, described unusual scenes, or contained
+human player guessed the phrase that was drawn          grammatical errors, leaving 3k phrases for both
+by TD RAWER. Figure 2 shows games where the             datasets. The remaining 33k phrases were used for
+human player drew the icon compositions which           the train set.
+were then sent to TG UESSER to guess.
+                                                        E.2   Collecting Out-of-Domain Phrases
+B     Training Data Characteristics
+                                                        We also construct a set of out-of-domain (O OD)
+Figure 3 shows visualizations and statistics for        test phrases that challenge models to play Iconary
+the training dataset used to train TD RAWER and         with out-of-vocabulary (O OV) words. The Imsitu
+TG UESSER. This includes the training word cloud,       data has a limited vocabulary, and building this
+icon set visualization and activity statistics.         set by holding out phrases with particular words
+                                                        from the Imsitu phrases would further restrict that
+                                                        vocabulary. Instead, we build phrases by having
+C     Games with Out of Vocabulary Words
+                                                        in-house annotators modify phrases in the I ND test
+Figure 4 shows the first drawings within games          set. We consider two kinds of modifications, verb
+between human players for phrases in the O OD set       substitutions, and noun substitutions.
+that contain an O OV word in Table 1. As seen,
+the drawings for these phrases are rich and often   Verb Substitution: We collect a list of verbs from
+require a creative usage of icons to refer to the   a variety of sources, including the list of visual
+O OV words.                                         verbs from Zellers and Choi (2017), any verbs in
+                                                    Imsitu not already used in the training phrases,
+D Iconary UI                                        and the 1000 most frequent verbs that occur in the
+                                                    Google Books corpus (Michel et al., 2011). This
+Figure 5 shows the UI for playing Iconary.          list was manually filtered to a list of 660 verbs that
+                                                    could plausibly be drawn and do not occur in the
+E Constructing Iconary Phrases                      original phrase set. Annotators were then given a
+                                                    test phrase and asked to write a new phrase that
+In this section, we describe how we build Iconary   used one of the new verbs, at least one of the nouns
+game phrases in more detail.                        from the original phrase, and otherwise preserve as
+                                                 1876
+much of the original phrase as possible.                  For 3, we mask out tokens that would start a new
+                                                       word if the word that has just been generated is
+Noun Substitution: We collect a list of nouns          known to be incorrect. This ensures the model can
+by gathering nouns used in the Imsitu corpus           still generate the wordpieces ‘run’, ‘er’ even if it
+that had not yet been used in the training data,       has already generated ‘run’ as an incorrect guess.
+and a small number of additional nouns from            This will sometimes mask out all high-probability
+WordNet (Fellbaum, 2010) that were not already         continuation (e.g., it is unlikely there will be high-
+present, and again manually filter them to ensure      probability wordpieces that do not start a new word
+they are visually representable. In total, we          after generating the word pieces for ‘runners’ if
+get 4.6k new nouns. Annotators were asked to           ‘runners’ was an incorrect guess), which can force
+modify a test phrase by re-using the original verb,    the model to enter very low-probability generations.
+substituting in one of the new nouns, and otherwise    To handle this we use a reasonably large number of
+preserving as much of the original phrases as          beams (20), so other beams can be used when this
+possible.                                              occurs.
+  In both cases, we make this task easier by build-       Empirically, we find >99.7% of guess gener-
+ing a recommender system that uses the fasttext        ations from game states in the O OD dev set for
+word vectors (Grave et al., 2018) to suggest new       TG UESSER follow these three constraints.
+noun/verbs that are related to the given phrase. Al-
+together, we gather 1.5k new noun phrases and 1.5k     G    Training Details
+new verb phrases that use 1.3k new O OV words.
+We reserve a portion of these (0.4k noun and 0.4k      We train our models with Adafactor (Shazeer and
+verb phrases) for the O OD dev set.                    Stern, 2018) with fixed learning rates of 5e-5 for
+                                                       TG UESSER and 3e-4 for TD RAWER. TG UESSER
+F    Constraining the Guesser Output                   is trained for one epoch as specified in Section 3.2
+                                                       and TD RAWER is trained for two epochs.
+In this section we explain in more detail how we
+                                                          BART Guesser and Drawer are trained with
+constrain our Guesser wordpiece models to (1) gen-
+                                                       Adam (Kingma and Ba, 2015) with a linearly de-
+erate the right number of words, (2) always gen-
+                                                       creasing learning rates. We train the Guesser for 2
+erate known words, and (3) never generate words
+                                                       epochs with a learning rate 1e-4, and the Drawer
+that are known to be incorrect. The challenge to do-
+                                                       for 3 epochs with a learning rate of 3e-5. Both
+ing this stems from the fact that these world-level
+                                                       models linearly warmup the learning from zero for
+constraints can apply across multiple wordpieces.
+                                                       10% of the training steps.
+We implement 1 and 2 by masking tokens during
+                                                          In all cases, we use a batch size of 32. The
+each generation step, specifically:
+                                                       scale of the O OV boosting was chosen between
+    • If the model is generating a known word, we      0 and 4.0 with increments of 0.5 on the O OD dev
+      mask out wordpeices that do not exist in that    set, we use 0.0 for the TG UESSER-IND, 3.5 for
+      word and don’t start a new word.                 BART-Guesser, and 2.0 in all other cases. For
+                                                       generation, we use size 20 beam search with the
+    • If the next word is a known word, we mask        AllenNLP (Gardner et al., 2017) implementation.
+      out any wordpieces that start new words other
+      than that next known word.                       H    Table of Human/AI Results
+
+    • If the word is the last word, we mask out to-     In this section, we show Human/AI results in tabu-
+      kens that start a new word, but allow EOS. In     lar form, as well as the performance of these mod-
+      other cases, we mask out EOS.                     els when the number of guesses or drawings is
+                                                        unlimited, and our results from the I ND human/AI
+   This is sufficient to enforce 1 and mostly enforce   experiment.
+2. It is technically possible for the model to only        Table 1 shows results for the Guessers, and Ta-
+partly generate a known word, or generate some of       ble 2 shows results for the Drawers from Figure 4.
+its wordpeices out-of-order, but models rarely do       The AI players show more improvement if allowed
+so in practice because the output would usually be      to make more than 20 guesses or 4 drawings than
+nonsense.                                               human players, but as stated that is primarily be-
+                                                     1877
+cause humans players almost always time-out be-         other transformer that cross-attends to the encoded
+fore reaching that point.                               input while generating the output drawing. The
+   Table 3 shows results for the Guessers, and Ta-      network is optimized with Adam, using a learning
+ble 4 shows results for the Drawers on our I ND         rate of 10−3 for 30 epochs.
+phrases. Note that human performance for these             Unlike TD RAWER, the icon ordering for the in-
+tables is derived from data in the I ND test and dev    put and target output is determined by the word-to-
+sets, which used different annotators than the O OD     icon mapping described in Section I.3, in particular,
+games and our other human/AI experiments, and is        icons are ordered in the order of the words they cor-
+therefore not directly comparable. Nevertheless, it     respond to, and then in the order in which they
+is clear TG UESSER outperforms humans on these          were drawn. As a result, we are not able to show
+phrases with a win rate close to 100%, showing that     a comparable perplexity number to TD RAWER in
+the primary challenge for the Guesser is handling       Table 5.
+unseen words. TG UESSER-IND does slightly bet-
+ter, which is not surprising since it was optimized     I.2   Guesser
+for I ND performance.                                   The Transformer Guesser is also a conditional gen-
+   TD RAWER is only slightly behind humans on           eration model. The current drawing, and previous
+the I ND phrases, and the Transformer drawer is         drawing if it exists, are embedded as a sequence us-
+comparable to humans. The performance improve-          ing the same quantized format as before. A single
+ment is most likely due to the fact models can          transformer then encodes these drawings.
+memorize drawing strategies for different words            The decoder is a transformer that cross attends
+on the training data, and recompose them for new        to the encoded drawings. We also allow the self-
+phrases that reuse those words. It is likely the        attention layer to attend to future slots in the game
+Transformer Drawer is better able to do this be-        phrase, which are filled with the embeddings of
+cause it was trained on the training data for longer,   the previous guess (or underscores and stopwords
+and the data augmentation strategy in appendix I.3      if no such guess exists) if those slots occur after
+further guided it towards this approach.                the token currently being generated. We use a two-
+                                                        layer multi-layer perceptron with 256 hidden states
+I     Transformer Models
+                                                        and ReLU activations to predict the output word.
+In the section, we describe our Transformer base-          We again constrain the model to make sure it gen-
+lines, which use GloVe (Pennington et al., 2014)        erates the right number of words, and any known
+word embeddings but are otherwise trained from          words, during beam search, and select the high-
+scratch on our training data. Both models use a         est probability beam that did not produce a word
+data augmentation strategy that leverages an icon       known to be incorrect from previous guesses as out-
+to word mapping derived from the training data.         put. This model was trained using Adam (Kingma
+Both models use 300-dimensional embeddings and          and Ba, 2015) with a learning rate of 10−3 for ten
+128-dimensional hidden layers, and all hyperpa-         epochs, and then with a learning rate for 10−5 for
+rameters were tuned on the I ND dev set.                an additional five epochs.
+
+I.1    Drawer                                           I.3   Data Augmentation
+The Transformer Drawer works by encoding the          We use data augmentation to boost the performance
+game state and then decoding a drawing in a similar   of both these models (this method did not benefit
+format to TD RAWER. For this model, the last two      TG UESSER or TD RAWER). First, we derive an
+drawings are converted into the same special tokens   icon-to-word mapping from the training data using
+used as the output for TD RAWER, which are then       icon/word co-occurrences by learning icon/word
+embedded with learned embeddings. The game            embeddings that are similar for drawings and game
+phrase, and the previous guess made by the Guesser    phrases found in our data, but dissimilar for draw-
+if there is one, are also embedded with GloVe word- ings paired with random game phrases. Then, for
+vectors (Pennington et al., 2014). These elements     each game, we match icons in drawings for that
+are concatenated as a sequence and encoded using      game to the words in the game phrase that best
+learned positional embeddings and a 3-layer trans- align with those icons. Finally, we build a pseudo-
+former (Vaswani et al., 2017). The decoder is an- example by removing some words or constituents
+                                                   1878
+                                              5                        10                        15                        20                       ∞
+   Guesser                    n
+                                     Win          Soft∗      Win            Soft∗      Win            Soft∗      Win            Soft∗      Win          Soft∗
+   Elite Human Players      888     39.19         48.99     60.92           67.79     66.22           71.40     67.45           71.85     67.57         71.85
+   Human Players           3930     28.80         39.95     47.84           56.51     52.72           60.03     53.84           60.64     54.15         60.71
+   TGuesser                 299     38.13         43.14     53.18           57.53     61.87           64.88     62.88           65.55     66.56         68.90
+   TGuesser IND             300     23.33         29.00     42.00           46.00     50.67           54.33     54.00           57.33     60.67         63.33
+
+Table 1: Guesser performance from Figure 4, left, in tabular form. The top column headers show the number of
+guesses made, the final column shows performance with an unlimited number of guesses, and the second column
+shows the number of games we have in each category. One game from TG UESSER was removed because a Drawer
+timed-out without creating a Drawing.
+
+
+
+
+                                              1                        2                         3                         4                        ∞
+   Drawer                     n
+                                     Win          Soft∗      Win            Soft∗      Win            Soft∗      Win            Soft∗      Win          Soft∗
+   Elite Human Players      939     30.99         39.94     55.91           63.58     61.66           67.63     62.73           68.16     62.73         68.16
+   Human Players           3930     28.65         38.70     48.58           56.49     53.18           60.15     54.05           60.64     54.05         60.74
+   TDrawer                  300     19.67         24.67     32.33           36.67     37.67           41.67     41.67           45.67     45.00         48.33
+   Transformer              300     12.33         15.33     21.33           25.33     28.00           31.33     31.00           34.33     35.00         38.33
+
+                         Table 2: Drawer performance from Figure 4, right, in tabular form.
+
+
+
+
+                                          5                       10                        15                        20                        ∞
+     Guesser              n
+                                  Win         Soft        Win          Soft         Win          Soft         Win          Soft         Win         Soft
+     Human Players       9825     51.60       81.41       72.10        88.71        75.58        89.37        75.94        89.38        75.94       89.38
+     TGuesser             298     83.22       98.32       93.62        98.99        95.64        98.99        95.97        98.99        95.97       98.99
+     TGuesser-IND         300     88.00       98.67       95.33        99.33        97.67        99.67        97.67        99.67        97.67       99.67
+
+                 Table 3: Guesser performance when playing with humans on I ND test phrases.
+
+
+
+
+                                          1                       2                         3                         4                         ∞
+     Drawer               n
+                                  Win         Soft        Win          Soft         Win          Soft∗        Win          Soft         Win         Soft
+     Human Players       9825     51.58       80.64       71.62        88.41        75.48        89.33        75.90        89.33        75.90       89.33
+     TDrawer              300     39.67       75.33       59.33        88.67        66.00        88.67        68.33        88.67        69.00       88.67
+     Transformer          299     45.15       74.92       62.88        87.63        68.56        89.97        71.91        91.97        73.24       91.97
+
+                 Table 4: Drawer performance when playing with humans on I ND test phrases.
+
+
+
+
+                                                                       1879
+from the game phrase and removing the correspond-
+ing icons from the drawings. These examples are
+used as additional training data and are intended
+to help the models internalize the icon to word
+co-occurrences that occur in the training data.
+
+
+
+
+                                                1880
+                                                 Rounds of Gameplay
+               First Drawing                        Intermediate Drawing                       Final Drawing
+ fainting on the floor
+
+
+
+
+            person on the floor                     scared on the floor                      spill on the floor
+            slipping on the floor                   surprised on the floor                    faint on the floor
+            sleeping on the floor                   hurt on the floor                    fainting on the floor
+
+
+
+ astronaut walking in space
+
+
+
+
+           astronaut riding a treadmill         astronaut floating in space
+           astronaut on space walk              astronaut circling in space          astronaut exercising in space
+           astronaut walking in space           astronaut twirling in space
+
+
+
+ woman reading a diploma in the oﬃce
+
+
+
+
+        woman eyeing a letter on the desktop    woman reading a page in the oﬃce     woman reading a medal in the oﬃce
+        woman looking a paper with the desk     woman reading a book in the oﬃce     woman reading a degree in the oﬃce
+        woman using a monitor sees the letter   woman reading a manual in the oﬃce   woman reading a diploma in the oﬃce
+
+
+
+
+Figure 1: TD RAWER qualitative results. Examples of gameplay between human guessers and TD RAWER. Snap-
+shots show the progression (left to right) of three games. Guesses in each round are shown beneath the drawing
+for that round and are color-coded (cyan=correctly, magenta=incorrectly guessed word). The first game shows
+TD RAWER focused on conveying the word ’fainting’, a concept not encountered during training. Its first attempt
+is a literal representing of the phrase, but a subsequent drawing uses a frightened face to convey a possible cause
+of fainting. The second game shows TD RAWER attempting to draw the unseen word ’astronaut’ by using a space
+shuttle and a ringed planet, which the guesser immediately recognizes. In the final game TD RAWER must commu-
+nicate ’reading a diploma in an office’ without having seen the difficult concept of ’diploma’ during training. The
+words ‘fainting’, ’astronaut’ and ‘diploma’ do not appear in the training data for TD RAWER.
+
+
+
+
+                                                              1881
+                                                     Rounds of Gameplay
+               First Drawing                            Intermediate Drawing                            Final Drawing
+  shouting at a moderator during a debate
+
+
+
+
+           shouting at a man at a table           shouting at a host during a debate
+           shouting at a student in a classroom   shouting at a participant during a debate   shouting at a moderator during a debate
+           shouting at a listener from a stage    shouting at a candidate during a debate
+
+
+
+
+  sand castle crumbling on the beach
+
+
+
+
+            castle standing alone on the beach     sand castle built on the beach
+            coast guard station on the beach       sand castle constructed on the beach         sand castle crumbling on the beach
+            sand castle floating on the beach      sand castle construction on the beach
+
+
+
+
+  airplane circling at the airport
+
+
+
+
+           airplane landing on the runway            airplane flipping at the airport          airplane looping at the airport
+           airplane flaying over the city            airplane tipping at the airport           airplane turned at the airport
+           airplane turning in the air               airplane twisting at the airport          airplane circling at the airport
+
+
+
+Figure 2: TG UESSER qualitative results. Examples of gameplay between TG UESSER and human drawers. Snap-
+shots show the progression (left to right) of three games. Guesses in each round are shown beneath the drawing for
+that round and are color-coded (cyan=correctly, magenta=incorrectly guessed word). In the first game TG UESSER
+quickly gets the action of ’shouting’ and the setting of a ’debate’, but struggles with the unseen concept of ’mod-
+erator’ until the human drawer adds a television to their scene. In the second game, the initial drawing is able to
+convey everything except the unseen verb ’crumbling’. The human drawer is able to use clouds of smoke and a
+trash can, symbols commonly used for demolition, to get it across. In the last game, the system is unable to guess
+the unseen verb ’circling’ until the human drawer emphasizes the circle icon with an arrow. The words ‘moderator’,
+’crumbling’ and ‘circling’ do not appear in the training data for TG UESSER.
+
+
+
+
+                                                                   1882
+      a
+
+                                                                                                               S VXJDU
+                                                                                                                                                                                     ZRUGFORXGBYVYJ
+                                                                                                                                                                                                                                                                                                                                                        b
+    RSHQLQJ ZLQH VWDQGLQ RZ              FUHDP YRWH PLQLQJ JURXSU FODVVURRP FDOO LQJ FOLII U LSH K WUDFN IW LQJ
+                                 VKHOO                                                                                       VR
+
+
+    PDFKLQH          EX VHDO J GOXIFHHWXUQLQJ          KH QHVWWLUHLQJ JOD FRDO GUDJJ LQ WHVW VVH HFR DQJ GLSSN UROOHU
+                                                          DUWV
+                                                       WKUH OSLQ
+                                                                 SX
+                                                                      W                                                                                                                                                                                                                                     VRUW                                GU\
+
+                                                                      U
+                                                                                                                                                                                                                                                                                                IRD
+
+    VWRPDFK LVH VLWHU \LQJ VWD                  G    U
+                                                  GLVN
+                                                 L L             J      H      V V    U R       WU D D SLO HW OLN UG
+                                                                                                     U                   L    PR QLI                                                                                                   XV
+                                                                                                                                                                                                                                         HG
+                                                                                                                                                                                                                                                                                                   P
+
+
+
+                                                Q QJ GL VRXS ROH WL ER FN UDW J WLQJ H QOI J J QH\H
+          P FUX ID     H               SR J H
+                                              N             H
+                                                                   K      V                                  Q     H  L    Q                                                                                                                                                                                                                    KLJK
+
+     IDULUJ EUX    P V
+                                                                                                                                                                                                                                                                           P
+
+
+                VK LO\ WQDX XULUR EDN SHGU HDU QJ JLYLQJ JXQ\ J ZO FRXQ
+  RDWK                                     OHD                                                                                                                                                                                                                        KD
+                                                    N                                                                                                     UR
+                                 Q       S                                                         W                                                           OO                                                                                                                                                                               UDLQ
+   ÀYH     KW
+                                                   D
+                                                                                              ZH
+                                                                                                         DW      U VVKH DWH LQJ FRUQ                                                                                                                                                 HI
+                                D        LQ ODE       Z F                                                      R
+                                                                                 SHRSOH LOGZRPDQ
+                                                                                                                                                                                                                                                                                UH
+    VN\
+                                                                                                            K WOH LSO RRN ELQYLQJ
+                                       ORVV
+                                                                                                     V H
+                    J XVLQYJDQ QW MRE J FDWUHDU DG LULGQH J ROD
+                           W                                      RQLRQ            LWHP                                                                                                                                                                   IXOO
+             UG
+                                                                                             IH                                                                                                                                                                                                                                                  WD[
+                          FU\                                                             VD
+       FD FNLQWZR
+  WD[L
+  WDOO
+        WS
+             D        ORFNVXVK
+                                 L                        U                IXU
+                                                                                                            VHOI
+                                                                                                                 RW VN FWLPH ZD UNWXEH
+                                                                                                                                   E VLWWLQJ SDSRVW GULOO
+                FHOHEUDWLQJ                                                                 K JRDO RQWR
+                                                                                                                                                                          Q
+         WH[                                                                        WRH
+                                                                                        ÀV G KRW                           IRRG URVH
+                                                                                                                                                                        D
+      URRI
+        SDLQWLQJ MDLO GLQ ÀHOG DUW RU
+                                                                                                                                               MDU QRWH LU
+
+                                                                                      FK Q
+                                                                           GD H S URD
+                                                                                  H                                 ZLQ
+                                                                               QF                                                   LO                          VD                                                                                                                                                                              FUHZ
+
+                                                                                                                                        E\HW WUX FKD DSSOHOW
+                                                                                                                   OHIW     UDJDUDJH
+
+
+
+                                                                                                                                                                      P
+                          N          LQJ H\H ELOO GRWRRO                     D  F      WR
+                                                                                                                                  E D                                                                                                                                                              OLVW
+  FOD\
+         ÁD DQ IRU LWF
+              J
+              H Z HV K                             H        D
+                                                                  VWLOO
+
+                                                                    D  O O I                                         OLSV
+                                                                                                                     H
+                                                                                                                          E    R       WK  V FDIH F
+                                                                                                                                                     N         EHOO\
+                                                                                                                                                                             WHD
+                                                                                                                                                                                U
+                                                                                                                                                                                                     WULR
+                                                                                                                                                                                                                 NLG                                                       Á\             QHZ                          DUFK
+                                                                                                                                                                                                                                                                                                                                                 SHW
+
+
+
+
+                                                                                                  WDERLO QUH[WRODSVKRQSDW SLOO SUDRLQZLQJ VKRS
+                                                                                                                                   SLQ                               G
+                                                O D U
+                                                                          ELO
+     WULS
+            F                   VOD
+                                                 G            L                                                                                                 ÀQ
+
+
+
+                                                                                                                                                                    R
+                                                                                      GLS
+
+                       LJK W FKHQ GUR FLW\ VWRWSLQJ OLS EVXQ ODS K
+                                      YH                                        OV                                        V
+ PLOO R                                                                                                                     LJ
+              WDLO H
+                    EHW
+
+
+
+
+                                                                                                                      UV QG
+                                                                                                                                                           VZDQ
+   GHWR
+                                                                                                                                                                                                                                                                                                                                                SOXJ
+                                                                                                                                                         VWL
+         HU ZHO            LQJ DV ORJLQNLQJ
+  IDLU                                                                                                                                                                              R
+
+
+                                                                                                   UR OH NH SLQJ KLOO W SODFLQJFN
+                                                                                                                                                     U
+
+                                                                                     DF
+                                                                                                                                               VWD                                                          KL
+                                 YHQX                                                GUDZ                             J                                             WU\                                                                                                                                         ULRW                            ODZ
+
+                                       L
+                                            H
+                                                                                 H                                                                                                                                                                 JHWV          PD
+
+
+
+
+                                                                                                                    SH KD
+ MXQN
+               WDONLQJ                   Q                                    E                      R
+                                                                                                                                                                                             ORY
+
+
+                                                                                              EDLUW P PDOH
+       D
+    WU H   LO                    V H D
+                                           J   FXS      E             ÀUH                         J                                                                                             H
+                                                                                                                                                                                                                                                                                                                              VLGHV             VNLV
+
+   ERQ P WDSH ZRUNLQJ
+                                                           ELW                                                                                                  Z
+                                                                                                                                   PLUUR LQVHUWLQJ FR
+                                                                                                                                                                                                                        GRH
+                                                     FD           À                                 LR                                                                                                                                                                                                                                          GDG
+
+  HJJ RX VKRW
+                                               LQJEXV DUP                                 VRLO G G\ XVH IUXLORW FD
+                                                                                                 XG
+                                                                WHQOH                        D                     V                                          QDLO
+                                                                                                                                                                                                                                                                      VS\
+
+                                                                                                  R UHH W UU\LQU QHDUOLFN IRRW KLS
+                                             W                                                                      WLQ             PHQ                                                                                                                                                                                                     W
+
+                                                                                             U
+                               UXQ
+                Q WK QJ OH K QF                                                                 E
+                                                                                                                                                                    KX                                                                                                                                                                   FX
+                                          RV                                                                                                                                                                                                                                                     GLH
+                                                                     W OLG                                                                                                                                                                                                                                               VDLO
+
+                                                                                          H
+                                                                                                                                                                         J
+
+
+                                                                                 DW H\ K V JLUO FH FRIÀ
+    IHOW                                                                                                                  ULE
+
+                LQ DG RX OH DUHD DU DLG OHJ
+  ÀOP JX           J      L       S       D                                                   N        W                        V
+                                                                                                                                L         J            LQ EDU                                                     IHG
+                                                                                                                                                                                                                          LG                                                                                                                    SLJ
+
+
+                                                                      U ZZD SXVKLQHJDGQHFN VWUHHW QIR[ XOOLQJ E J FDUW
+                                                                                                                                                  IDQ                                                                                                                                                                                           ELJ
+   KDOI
+
+        WDSVXLW OR MHW F V F ULQJ
+                                                                                                                                                                                    WDON
+
+                                                      SHU ÁRRD
+                                                                                                                                                                                                                                                                                                   GXH                                          OLQN
+
+
+     SHQFLO KDQWGD VWD                                                    OHER OO ULÁH J UHG J SXWWLQJ S FDYH LWLQ OHDI
+               YHLQ              URZ                                                                                                                                                           IXH
+
+
+                                       WHD O SRD FDS
+ ORWV                                                                                                                                                                                             O                                                                                                                                             ZLOG
+                                           WR\                                                                        RUH
+
+                                                                P
+                                                                 SLQN
+
+     WDQ    N
+                 LXP FK WLH PWLQJ HD IÀF IHURG R [
+                     FDUV
+                                 V                      UDOO\
+                                                                       G                        LQ          LQ                               NLFNLQJ J QW
+                                                                                                                                                                                                                                                                                                          LQN
+
+
+
+    VWVHDHQG HVN HZL LON KLS QLQ HSRW ERRN J XLOPGDW SDQRXUVDZ SUHVVLQJ
+                                                                                                                                                                                               WLS                                                                                         KDLO
+                                           FR                                                                                              NQHH
+                                                                                                                                         ULP                                                                                                                                                                           VHH            WK
+                                                S
+                                                                                                                                                FRLQ                                VD                                                                                                                                          FOR
+                                                                                                                                                              IUR
+                                                                                                              IUR                                                                        W
+
+    GLV G LQJ WDJQJ FDF JX J DVV WRUFK ORW E                                                        S LQJ EXOO XVHVZRUG LQJW HDGVLQJ SLH
+                                                                                                                                                                                                                                                                                                                                                KLGH
+                                                          EHH                                                                                                                                                                                                        ZDU                                    MHDQ
+   UDQJ K            W     R Z
+                    Q V PH VRQ FK UH UG
+                    DFW
+                         Q                 W       D        ZRRG         D                    H U
+                                                                            OO G ÀQJ ÀVW EE J QKH OH OD LOHU U VKLUW RFFR                \
+                                                                                                                                                                                                                 JDS
+
+   KDLU KX
+           H
+                                  D                       L      R  W E                                                                    WR
+                                                                                                                                               H
+                     KLQJ FURS VXU JLQJ UHH QJ IR JDV EH LFNLQJ UX À[VLK LF\ GLVS WHDP SDLULQJ HU J
+                                                    IH                                                    Q      R        F                                                                                                                                                               VLVWHU                               SD
+                                                                                                                                                                                                                                                                                                                                    VV
+
+              ZDGVRJV FRPSXWHU JLQ
+  WDS                                                                                                                                                                                                                                       OLIH
+          S                                                                                                                                JHO
+      FOL
+                                                       ODZQ IU\LQJ KD S                                     LS E                  VSHDNLQJ OLQH VRQ
+                                                                                                                                                          SODQ                                                                                                   \
+                                                                                      LQ VLJQLQJ
+                                                                                                                                                                                                                                                           DUP
+     JORZLQJ W\SH FXUWDLQ VSDFH SUR       LIW                               OO                         MXPS                                                                                                               VLQN H\HV ZKHHO
+            URDUV
+                                                                                            SHHU                ZD[
+                                                                                                                                ER\
+                                                                                                                                                 VKULPS                        VN ODPS PXG
+                                                                                                                                                                             ]RQH                                              VW\OH   UDQFK VWUDZ EHUU\  OHVVRQ                                           FRDW          SHDN               FKHFN
+
+
+
+
+      c                                                                                                                                                                                                                                                                                                                                                 d
+
+
+
+
+ÀOH8VHUVVFKZHQN'RZQORDGVZRUGFORXGBYVYJ                                                                                                                                                                                                                                                                                                   
+
+
+
+
+Figure 3: Iconary Training Dataset characteristics. a, Word cloud showing the 500 most frequent words appear-
+ing in Iconary phrases, sized by the square root of their relative frequency. b, Cloud of icons available to Iconary
+players, sized by the square root of their relative frequency. The distributions of words and icons have long tails
+that contain a rich diversity of concepts. This sparsity forces models to learn concepts and icon usage from a
+small number of examples. c, Player activity within training set games quantified by the number of guesses and
+icon placements made by players. A nontrivial number of actions on the part of both players are required for a
+successful game. d, Breakdown of games by the number of complete rounds of drawing and guessing completed.
+Nearly half of all games require at least one round of feedback from the drawer, and a significant fraction require
+multiple rounds.
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                1883
+ male child counting magnets on the floor   person painting the doorway      motorcycle honking at a car
+
+
+
+
+ car swerving on a race track               nun walking through the crowd    putting floss on a shelf
+
+
+
+
+ person roasting a potato in an oven        airplane skidding on a runway    counting beverages
+
+
+
+
+ dreaming in a bed                          people sitting in a dormitory    librarian helping a student
+
+
+
+
+ woman juggling charcoal                    dog resting in a cornfield       piloting a plane over the ocean
+
+
+
+
+Figure 4: The first drawing for some human-human Iconary games. These phrases belong to the O OD dev set. The
+word in red represents the O OV word, not observed in the training set.
+
+
+
+
+                                                            1884
+Figure 5: Our UI for playing Iconary. Top shows the Guesser for their first turn of guessing, where they see
+previous guesses made in the left chatbox, color-coded by whether those guesses were incorrect, correct, or close
+(judged by word vector similarity). Above that, they see the game time and to the left, the drawing created by the
+Drawer. At the bottom, the Guesser can enter new guesses by filling in blanks for each word in the phrase. Bottom
+shows the Drawer on the second turn of drawing. The left panel shows the guesses made by the Guesser and the
+middle shows the drawing as before. When it is their turn, the Drawer can click on icons to move, resize, rotate,
+duplicate, delete or reflect them. The Drawer can search for icons using text search in the right panel.
+
+
+
+
+                                                      1885
+Figure 6: Our UI for authoring Iconary phrases based on the Imsitu corpus.
+
+
+
+
+                                  1886
+

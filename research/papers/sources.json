@@ -1,0 +1,10 @@
+{
+  "comma": "https://arxiv.org/pdf/2410.07553v3",
+  "codraw": "https://aclanthology.org/P19-1651.pdf",
+  "learning_to_draw": "https://proceedings.neurips.cc/paper/2021/file/39d0a8908fbe6c18039ea8227f827023-Paper.pdf",
+  "graphical_conventions": "https://arxiv.org/pdf/2111.14210v4",
+  "sketchtopia": "https://openaccess.thecvf.com/content/CVPR2025/papers/Khan_Sketchtopia_A_Dataset_and_Foundational_Agents_for_Benchmarking_Asynchronous_Multimodal_CVPR_2025_paper.pdf",
+  "talk_graph": "https://arxiv.org/pdf/2310.04560",
+  "gita": "https://arxiv.org/pdf/2402.02130",
+  "iconary": "https://aclanthology.org/2021.emnlp-main.141.pdf"
+}

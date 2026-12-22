@@ -1,0 +1,345 @@
+{
+  "experiment_type": "CPU structural diagnostics, not model inference",
+  "tasks": 24,
+  "all_roundtrips_exact": true,
+  "questions_changed_by_one_edge_removal": 13,
+  "questions_total": 288,
+  "rows": [
+    {
+      "task": "n04_00",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 7863,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_00",
+      "nodes": 8,
+      "edges": 4,
+      "removed_edge": [
+        "A",
+        "C"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 141,
+      "prose_bytes": 416,
+      "png_bytes": 9516,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_00",
+      "nodes": 12,
+      "edges": 10,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 241,
+      "prose_bytes": 724,
+      "png_bytes": 10562,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_01",
+      "nodes": 4,
+      "edges": 3,
+      "removed_edge": [
+        "A",
+        "C"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 91,
+      "prose_bytes": 298,
+      "png_bytes": 7826,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_01",
+      "nodes": 8,
+      "edges": 3,
+      "removed_edge": [
+        "C",
+        "G"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 131,
+      "prose_bytes": 378,
+      "png_bytes": 9474,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_01",
+      "nodes": 12,
+      "edges": 9,
+      "removed_edge": [
+        "A",
+        "G"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 231,
+      "prose_bytes": 686,
+      "png_bytes": 10482,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_02",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "B",
+        "D"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 8083,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_02",
+      "nodes": 8,
+      "edges": 4,
+      "removed_edge": [
+        "A",
+        "H"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 141,
+      "prose_bytes": 416,
+      "png_bytes": 9437,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_02",
+      "nodes": 12,
+      "edges": 8,
+      "removed_edge": [
+        "A",
+        "L"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 221,
+      "prose_bytes": 648,
+      "png_bytes": 10470,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_03",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "B",
+        "D"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 8056,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_03",
+      "nodes": 8,
+      "edges": 5,
+      "removed_edge": [
+        "B",
+        "E"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 151,
+      "prose_bytes": 454,
+      "png_bytes": 9453,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_03",
+      "nodes": 12,
+      "edges": 14,
+      "removed_edge": [
+        "A",
+        "D"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 281,
+      "prose_bytes": 876,
+      "png_bytes": 10522,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_04",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 7817,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_04",
+      "nodes": 8,
+      "edges": 4,
+      "removed_edge": [
+        "A",
+        "F"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 141,
+      "prose_bytes": 416,
+      "png_bytes": 9156,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_04",
+      "nodes": 12,
+      "edges": 11,
+      "removed_edge": [
+        "A",
+        "G"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 251,
+      "prose_bytes": 762,
+      "png_bytes": 10417,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_05",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "A",
+        "D"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 8232,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_05",
+      "nodes": 8,
+      "edges": 6,
+      "removed_edge": [
+        "A",
+        "G"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 161,
+      "prose_bytes": 492,
+      "png_bytes": 9521,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_05",
+      "nodes": 12,
+      "edges": 9,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 231,
+      "prose_bytes": 686,
+      "png_bytes": 10516,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_06",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "B",
+        "D"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 8057,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_06",
+      "nodes": 8,
+      "edges": 7,
+      "removed_edge": [
+        "A",
+        "C"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 171,
+      "prose_bytes": 530,
+      "png_bytes": 9233,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_06",
+      "nodes": 12,
+      "edges": 8,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 221,
+      "prose_bytes": 648,
+      "png_bytes": 10436,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n04_07",
+      "nodes": 4,
+      "edges": 2,
+      "removed_edge": [
+        "A",
+        "B"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 81,
+      "prose_bytes": 260,
+      "png_bytes": 8007,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n08_07",
+      "nodes": 8,
+      "edges": 6,
+      "removed_edge": [
+        "A",
+        "C"
+      ],
+      "questions_changed": 1,
+      "json_bytes": 161,
+      "prose_bytes": 492,
+      "png_bytes": 9201,
+      "roundtrip_ok": true
+    },
+    {
+      "task": "n12_07",
+      "nodes": 12,
+      "edges": 10,
+      "removed_edge": [
+        "A",
+        "C"
+      ],
+      "questions_changed": 0,
+      "json_bytes": 241,
+      "prose_bytes": 724,
+      "png_bytes": 10530,
+      "roundtrip_ok": true
+    }
+  ]
+}

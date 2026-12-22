@@ -1,0 +1,41 @@
+{
+  "job_id": 40800,
+  "job_name": "iai-selector-train",
+  "state_at_verification": "PENDING",
+  "reason": "Priority",
+  "submit_time_cluster": "2026-12-03T12:13:29",
+  "estimated_start_cluster": "2026-12-03T12:43:07 (scheduler estimate, not guaranteed)",
+  "partition": "gpu",
+  "gpus": 1,
+  "gpu_type": "h100",
+  "cpus": 4,
+  "memory": "32G",
+  "wall_limit": "00:45:00",
+  "release": "selector-20261203-115615",
+  "remote_source": "/home/hjh/interactive-ai-comm/releases/selector-20261203-115615",
+  "remote_output": "/home/hjh/interactive-ai-comm/outputs/selector-40800",
+  "remote_log": "/home/hjh/interactive-ai-comm/logs/selector-40800.log",
+  "storage": "Ceph verified before staging; compute-node mount/capacity/write checks are enforced before job workload",
+  "preflight": {
+    "local_tests_passed": 15,
+    "remote_cpu_smoke": "completed",
+    "cpu_smoke_seconds": 25.67158532142639,
+    "trainable_parameters": 865
+  },
+  "training": {
+    "train_scenes": 2000,
+    "validation_scenes": 200,
+    "test_scenes": 200,
+    "calibration_scenes": 6,
+    "epochs": 20,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "objective": "supervised marginal fact-support coverage; not VLM reward",
+    "frozen_receiver": "Qwen/Qwen2.5-VL-3B-Instruct"
+  },
+  "completion_scope": "Implementation and verified queue submission only. User explicitly requested not to wait for training.",
+  "training_result": "not available at submission"
+}

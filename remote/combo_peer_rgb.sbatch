@@ -1,0 +1,44 @@
+#!/bin/bash
+#SBATCH --time=00:20:00
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:h100:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --output=/home/hjh/interactive-ai-comm/benchmark_sources/combo/runtime/peer-rgb-%j.log
+set -euo pipefail
+root=/home/hjh/interactive-ai-comm
+runtime="$root/benchmark_sources/combo/runtime"
+cd "$runtime"
+test "$(findmnt -T "$runtime" -n -o FSTYPE)" = ceph
+test "$(df -PB1 "$runtime" | awk 'NR==2 {print $4}')" -gt 10737418240
+df -h "$runtime" /
+df -i "$runtime" /
+touch "$runtime/.write-probe-$SLURM_JOB_ID"
+rm "$runtime/.write-probe-$SLURM_JOB_ID"
+export TMPDIR="$root/tmp" XDG_CACHE_HOME="$root/cache" XDG_CONFIG_HOME="$runtime/config"
+export XDG_DATA_HOME="$runtime/config/data" XDG_RUNTIME_DIR="$runtime/config/runtime-$SLURM_JOB_ID"
+export HF_HOME="$root/hf" HF_HUB_OFFLINE=1 CUDA_CACHE_PATH="$root/cache/cuda" TRITON_CACHE_DIR="$root/cache/triton"
+export PYTHONDONTWRITEBYTECODE=1 COMBO_LOW_QUALITY=1
+mkdir -p "$TMPDIR" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$HF_HOME" "$CUDA_CACHE_PATH" "$TRITON_CACHE_DIR"
+mkdir -pm 700 "$XDG_RUNTIME_DIR"
+prefix="$runtime/xserver/prefix"
+export LD_LIBRARY_PATH="$prefix/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+display_file="$XDG_RUNTIME_DIR/display"
+"$prefix/usr/bin/proot" -b "$prefix/usr/bin/xkbcomp:/usr/bin/xkbcomp" "$prefix/usr/bin/Xvfb" -displayfd 1 -screen 0 640x480x24 -nolisten tcp > "$display_file" &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; df -h "$runtime" /' EXIT
+for attempt in {1..50}; do
+    test -s "$display_file" && break
+    kill -0 "$server"
+    sleep 0.1
+done
+export DISPLAY=":$(cat "$display_file")"
+export COMBO_VOTE_MODEL="$(cat "$root/model_path.txt")" COMBO_VOTE_PYTHON="$root/venv/bin/python"
+cd rgb-task
+if [ "$1" = cook ]; then
+    timeout 1000 ../env/bin/python -u ../combo_episode.py cook .. --steps 2 --planner --help-policy peer_rgb
+elif [ "$1" = game_2 ]; then
+    timeout 1000 ../env/bin/python -u ../combo_episode.py game_2 .. --steps 5 --planner --reroute peer_rgb
+else
+    exit 2
+fi

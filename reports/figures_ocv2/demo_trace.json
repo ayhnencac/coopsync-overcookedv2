@@ -1,0 +1,1606 @@
+{
+  "ep_seed": 5001,
+  "ego_slot": 1,
+  "ego_seed_idx": 2,
+  "partner": "sp_pool/seed_4/final.pkl",
+  "regime": "Heldout-Stale",
+  "key_steps": [
+    1,
+    45,
+    96,
+    97,
+    399
+  ],
+  "ProAgent-Style VLM": {
+    "return": 65.0,
+    "soups_ok": 6,
+    "soups_bad": 2,
+    "mean_latency_ms": 14.72,
+    "key_events": [
+      {
+        "t": 0,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 1,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 2,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 4,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 5,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 8,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 9,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 11,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 12,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 15,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 16,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 18,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 19,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 21,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 22,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 38,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 40,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 41,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 0.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 42,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 43,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 45,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 46,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 48,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 49,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 52,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 53,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 55,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 56,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 59,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 60,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 62,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 63,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 65,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 66,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 82,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 84,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 85,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 86,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 87,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 89,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 90,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 92,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 93,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 96,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 97,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 99,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 100,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 103,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 104,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 106,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 107,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 109,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 110,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 126,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 128,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 129,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 40.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 130,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 131,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 133,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 134,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 136,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 137,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 140,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 141,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 143,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 144,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 147,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 148,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 150,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 151,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 153,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 154,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 170,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 172,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 173,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 174,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 175,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 177,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 178,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 180,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 181,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 184,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 185,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 187,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 188,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 190,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 193,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 194,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 197,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 198,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 200,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 201,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 217,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 219,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 220,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 221,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": -20.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 222,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 224,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 225,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 228,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 229,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 232,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 233,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 236,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 237,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 240,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 241,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 244,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 245,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 247,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 248,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 264,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 266,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 267,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 268,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 20.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 269,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 271,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 272,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 275,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 276,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_1"
+      },
+      {
+        "t": 279,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 280,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 283,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 1 \u2014 green ones please.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 284,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 287,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 288,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 290,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 291,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 293,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 294,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 310,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 312,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 313,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 314,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": -20.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 315,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 317,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 318,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 320,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 321,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 324,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 325,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 327,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 328,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 331,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 332,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 334,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 335,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": -5.0,
+        "cum_return": 55.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 337,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": -5.0,
+        "cum_return": 45.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 338,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 45.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 354,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 45.0,
+        "vlm_goal": "pickup_soup"
+      },
+      {
+        "t": 356,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 45.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 357,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 45.0,
+        "vlm_goal": "deliver"
+      },
+      {
+        "t": 358,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 20.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 359,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 361,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 362,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 364,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 365,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 368,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 369,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 371,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 372,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "get_ing_0"
+      },
+      {
+        "t": 375,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 376,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "put_in_pot"
+      },
+      {
+        "t": 378,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 379,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "get_plate"
+      },
+      {
+        "t": 381,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": null
+      },
+      {
+        "t": 382,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "wait"
+      },
+      {
+        "t": 398,
+        "true_rec": 0,
+        "partner_msg": "Focus on yellow (ing 0) for Recipe 0.",
+        "reward": 0.0,
+        "cum_return": 65.0,
+        "vlm_goal": "pickup_soup"
+      }
+    ]
+  },
+  "RNN-OP": {
+    "return": -40.0,
+    "soups_ok": 1,
+    "soups_bad": 3,
+    "mean_latency_ms": 1.19,
+    "key_events": [
+      {
+        "t": 41,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": -20.0,
+        "cum_return": -20.0
+      },
+      {
+        "t": 84,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": -20.0,
+        "cum_return": -40.0
+      },
+      {
+        "t": 124,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": -20.0,
+        "cum_return": -60.0
+      },
+      {
+        "t": 210,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": -40.0
+      },
+      {
+        "t": 211,
+        "true_rec": 1,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": -40.0
+      }
+    ]
+  },
+  "RNN-FCP": {
+    "return": -20.0,
+    "soups_ok": 0,
+    "soups_bad": 1,
+    "mean_latency_ms": 1.2,
+    "key_events": [
+      {
+        "t": 118,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": -20.0,
+        "cum_return": -20.0
+      }
+    ]
+  },
+  "CoopSync (Ours)": {
+    "return": 120.0,
+    "soups_ok": 6,
+    "soups_bad": 0,
+    "queries": 1,
+    "mean_latency_ms": 6.38,
+    "key_events": [
+      {
+        "t": 45,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 20.0,
+        "cum_return": 20.0,
+        "fused": [
+          0.991,
+          0.009
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 96,
+        "true_rec": 0,
+        "partner_msg": "Let's make the yellow soup (Recipe 0).",
+        "reward": 0.0,
+        "cum_return": 20.0,
+        "fused": [
+          0.994,
+          0.006
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": true,
+        "query_reply": "Switching to Recipe 0 \u2014 yellow ones please."
+      },
+      {
+        "t": 107,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 0 \u2014 yellow ones please.",
+        "reward": 20.0,
+        "cum_return": 40.0,
+        "fused": [
+          0.995,
+          0.005
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 181,
+        "true_rec": 0,
+        "partner_msg": "Switching to Recipe 0 \u2014 yellow ones please.",
+        "reward": 20.0,
+        "cum_return": 60.0,
+        "fused": [
+          0.995,
+          0.005
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 182,
+        "true_rec": 1,
+        "partner_msg": "Switching to Recipe 0 \u2014 yellow ones please.",
+        "reward": 0.0,
+        "cum_return": 60.0,
+        "fused": [
+          0.995,
+          0.005
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 247,
+        "true_rec": 1,
+        "partner_msg": "Focus on green (ing 1) for Recipe 1.",
+        "reward": 20.0,
+        "cum_return": 80.0,
+        "fused": [
+          0.003,
+          0.997
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 248,
+        "true_rec": 0,
+        "partner_msg": "Focus on green (ing 1) for Recipe 1.",
+        "reward": 0.0,
+        "cum_return": 80.0,
+        "fused": [
+          0.002,
+          0.998
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 332,
+        "true_rec": 0,
+        "partner_msg": "Recipe zero this round, yellow!",
+        "reward": 20.0,
+        "cum_return": 100.0,
+        "fused": [
+          0.996,
+          0.004
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 333,
+        "true_rec": 1,
+        "partner_msg": "Recipe zero this round, yellow!",
+        "reward": 0.0,
+        "cum_return": 100.0,
+        "fused": [
+          0.996,
+          0.004
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 396,
+        "true_rec": 1,
+        "partner_msg": "Put green in the pot, it's Recipe 1.",
+        "reward": 20.0,
+        "cum_return": 120.0,
+        "fused": [
+          0.008,
+          0.992
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      },
+      {
+        "t": 397,
+        "true_rec": 0,
+        "partner_msg": "Put green in the pot, it's Recipe 1.",
+        "reward": 0.0,
+        "cum_return": 120.0,
+        "fused": [
+          0.008,
+          0.992
+        ],
+        "w_v": 0.1,
+        "w_l": 0.9,
+        "should_query": false,
+        "query_reply": null
+      }
+    ]
+  }
+}

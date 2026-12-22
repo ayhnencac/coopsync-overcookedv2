@@ -1,0 +1,20 @@
+{
+  "release": "selector-20261203-115615",
+  "files": {
+    "pilot.py": "c62acb2624e30b6881ce2ccfc050635d93e0e2139cae13c1efb535ba2fd8659b",
+    "channels.py": "ce6dd185fd7b4ab2494aca95df8b2c248876266ba7b16a3cbaf0a70624f8ebff",
+    "harness.py": "ba78bd665a9623cba6cff4cacd76d7d08a5ea364c4dedbd3cff602ddcd09ca1b",
+    "local_inference.py": "bd99d37f65dccc71c32e6ac7c4800311356838dac029ca86ca77c7ba79243884",
+    "remote/selector.sbatch": "6062d00f24ca4f89027e016b159a85d99cc018dd5d74ed8ec7d865c946650b75",
+    "requirements.txt": "ae3337e5ae362bf1fad83355272ff595b58aae13d7a7ac67617f6f3161fa0c07",
+    "requirements-inference.txt": "e443a7811caba351ad6e5c5b78ab1883797ab0e51799f18e49024bbebac3f018",
+    "tests/test_selector.py": "a220c541b974661060989b1fac1abaee25c65457419d87ef72335f85d6ef2967",
+    "selector/protocol.py": "dfc42a02088fafd7748c0656fc6e9da39c9c8037e581fad9f9ca09f1e904c661",
+    "selector/__init__.py": "c7129d4aed3f3d39eab9a13eb288665a0122d6575607c202523e184aa0336f47",
+    "selector/pipeline.py": "d89c14ff91b0f550485536d0e05457abad1e855159b832e9e9ac4b14582c6e67",
+    "selector/train.py": "a22e9e3413b510e4d8c18fc8d0209df9c01efc599bb1d45032cb3ee30609187b",
+    "selector/evaluate.py": "ff7e8894813fe139fadc07dcd397f8e115339fc1b95ffa681060226c8aa322f7",
+    "selector/data.py": "c29d6f06b91afb6193bd4a3561af2f0b9d40b579150942405776adde6cf5aadd",
+    "selector/README.md": "861d3b38248ca6b582cc450097d68f96f0a844cc3da20067e0dda80abbc9a91a"
+  }
+}

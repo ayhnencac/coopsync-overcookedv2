@@ -1,0 +1,1327 @@
+                     CoDraw: Collaborative Drawing as a Testbed for
+                        Grounded Goal-driven Communication
+                    Jin-Hwa Kim∗                                             Nikita Kitaev∗
+                     SK T-Brain†                                   University of California, Berkeley†
+               jnhwkim@sktbrain.com                                kitaev@cs.berkeley.edu
+
+             Xinlei Chen, Marcus Rohrbach                               Byoung-Tak Zhang
+                  Facebook AI Research                                Seoul National University
+              {xinleic,mrf}@fb.com                                   btzhang@bi.snu.ac.kr
+
+                       Yuandong Tian                  Dhruv Batra & Devi Parikh
+                    Facebook AI Research Georgia Institute of Technology, Facebook AI Research
+                    yuandong@fb.com              {parikh,dbatra}@gatech.edu
+
+                        Abstract                                                             1. Drawer: Ready
+                                                                                                   1. You: There’s a girl on the left side.
+
+    In this work, we propose a goal-driven collab-                                           2. Drawer: What does the girl look like?
+
+    orative task that combines language, percep-                                               2. You: She is holding a beach ball in the
+                                                                                               arm that is up.
+    tion, and action. Specifically, we develop a
+                                                                                      waiting for Drawer’s message…                    SEND
+    Collaborative image-Drawing game between                         Target Image                         Chat Box
+    two agents, called CoDraw. Our game is                                           a. Teller View
+    grounded in a virtual world that contains mov-                                                                          1. You: Ready
+    able clip art objects. The game involves two                   Drag & Drop
+                                                                                             1. Teller: There’s a girl on the left side.
+    players: a Teller and a Drawer. The Teller                                                      2. You: What does the girl look like?
+    sees an abstract scene containing multiple clip                                          2. Teller: She is holding a beach ball in
+                                                                                             the arm that is up.
+    art pieces in a semantically meaningful config-
+                                                                                      Done                                             SEND
+    uration, while the Drawer tries to reconstruct
+                                                                   Drawing Canvas                         Chat Box
+    the scene on an empty canvas using avail-                                        b. Drawer View
+    able clip art pieces. The two players com-
+    municate with each other using natural lan-                 Figure 1: Overview of the proposed Collaborative
+    guage. We collect the CoDraw dataset of                     Drawing (CoDraw) task. The game consists of two
+    ∼10K dialogs consisting of ∼138K messages                   players – Teller and Drawer. The Teller sees an abstract
+    exchanged between human players. We de-                     scene, while the Drawer sees an initially empty canvas.
+    fine protocols and metrics to evaluate learned              Both players need to collaborate and communicate so
+    agents in this testbed, highlighting the need for           that the Drawer can drag and drop clip art objects to
+    a novel crosstalk evaluation condition which                reconstruct the target scene that is only visible to the
+    pairs agents trained independently on disjoint              Teller.
+    subsets of the training data. We present models
+    for our task and benchmark them using both                  where, e.g., nouns are connected to percepts and
+    fully automated evaluation and by having them
+                                                                verbs relate to actions taken in an environment.
+    play the game live with humans.
+                                                                Some approaches judge machine understanding
+                                                                of language purely based on the ability to mimic
+1    Introduction                                               particular human utterances, but this has limita-
+Building agents that can interact with humans in                tions: there are many ways to express roughly
+natural language while perceiving and taking ac-                the same meaning, and conveying the correct in-
+tions in their environments is one of the fundamen-             formation is often more important than the par-
+tal goals in artificial intelligence. To this end, it           ticular choice of words. An alternative approach,
+will be necessary to ground language into percep-               which has recently gained increased prominence,
+tion and action (Harnad, 1990; Barsalou, 1999),                 is to train and evaluate language capabilities in
+     ∗                                                          an interactive setting, where the focus is on suc-
+      The first two authors contributed equally to this work.
+     †
+      Work performed while the authors were interns at          cessfully communicating information that an agent
+Facebook AI Research.                                           must share in order to achieve its goals.
+
+                                                            6495
+         Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pages 6495–6513
+                Florence, Italy, July 28 - August 2, 2019. c 2019 Association for Computational Linguistics
+   In this paper, we propose the Collabora-              may conspire to successfully achieve the goal
+tive Drawing (CoDraw) task, which combines               while communicating using a shared “codebook”
+grounded language understanding and learning ef-         that bears little resemblance to natural language.
+fective goal-driven communication into a single,         We call this separate-training, joint-evaluation
+unified testbed. This task involves perception,          protocol crosstalk, which prevents learning of mu-
+communication, and actions in a partially observ-        tually agreed upon codebooks, while still check-
+able environment. As shown in Figure 1, our game         ing for goal completion at test time. We high-
+is grounded in a virtual world constructed from          light crosstalk as one of our contributions, and
+clip art objects (Zitnick et al., 2013; Zitnick and      believe it can be generally applicable to other re-
+Parikh, 2013). Two players, Teller and Drawer,           lated tasks (Sukhbaatar et al., 2016; Foerster et al.,
+play the game. The Teller sees an abstract scene         2016; de Vries et al., 2016; Das et al., 2017b;
+consisting of clip art objects in a semantically         Lewis et al., 2017).
+meaningful configuration, while the Drawer sees
+a drawing canvas that is initially empty. The goal       2   Related work
+of the game is to have both players communicate
+so that the Drawer can reconstruct the image of the      Language grounded in environments. Learning
+Teller, without ever seeing it.                          language games in a grounded environment has
+   Our task requires effective communication be-         been studied recently (Wang et al., 2016, 2017).
+cause the two players cannot see each other’s            While language in these works is tied to actions
+scenes. The Teller must describe the scene in suffi-     that modify the environment, the tasks do not
+cient detail for the Drawer to reconstruct it, which     involve multiple agents that need to cooperate.
+will necessitate grounded language. Moreover, the        Other work on grounded instruction following re-
+Drawer will need to carry out a series of actions        lies on datasets of pre-generated action sequences
+from a rich action space to position, orient, and        annotated with human descriptions, rather than us-
+resize all of the clip art pieces required for the re-   ing a single end goal (Long et al., 2016). Gen-
+construction. Note how clip art pieces form a rep-       eration models for these tasks are only evaluated
+resentation that is perceived visually by humans         based on their ability to describe an action se-
+but is easy to manipulate in a structured manner,        quence that is given to them (Fried et al., 2018a),
+in contrast to lower-level pixel-based image repre-      whereas Teller models for CoDraw also need to se-
+sentations. The performance of a pair of agents          lect in a goal-driven manner the action sequence to
+is judged based on the quality of reconstructed          describe to the Drawer. Language grounding has
+scenes, where high-quality reconstructions result        been studied for robot navigation, manipulation,
+from successful communication.                           and environment mapping (Tellex et al., 2011; Mei
+   We collect a CoDraw dataset1 of ∼10K                  et al., 2015; Daniele et al., 2016). However, these
+variable-length dialogs consisting of ∼138K mes-         works manually pair each command with robot ac-
+sages with the drawing history at each step of the       tions and lack end-to-end training (Tellex et al.,
+dialog. We also define a similarity metric for clip      2011), dialog (Mei et al., 2015; Daniele et al.,
+art scenes, which allows us to automatically eval-       2016), or both (Walter et al., 2014). Compared
+uate the effectiveness of agent communication at         to work on navigation (Vogel and Jurafsky, 2010;
+the end of a dialog and at intermediate states. We       Anderson et al., 2018; Fried et al., 2018b) where
+evaluate several Drawer and Teller models2 auto-         an agent must follow instructions to move itself
+matically as well as by pairing them with humans,        in a static environment, CoDraw involves a struc-
+and show that long-term planning and contextual          tured action space for manipulating clip art pieces
+reasoning are key challenges of the CoDraw task.         to form a semantically meaningful configuration.
+   As we developed models and protocols for              End-to-end goal-driven dialog.           Traditional
+CoDraw, we found it critical to train the Teller and     goal-driven agents are often based on ‘slot fill-
+the Drawer separately on disjoint subsets of the         ing’ (Lemon et al., 2006; Wang and Lemon, 2013;
+training data. Otherwise, the two machine agents         Yu et al., 2015), in which the structure of the
+                                                         dialog is pre-specified but the individual slots
+   1
+     The CoDraw dataset is available at https://         are replaced by relevant information. Recently,
+github.com/facebookresearch/CoDraw
+   2
+     Models are available at https://github.com/         end-to-end neural models are also proposed for
+facebookresearch/codraw-models                           goal-driven dialog (Bordes et al., 2017; Li et al.,
+
+                                                     6496
+2017a,b; He et al., 2017), as well as goal-free di-      has a well-defined communication goal, which fa-
+alog or ‘chit-chat’ (Shang et al., 2015; Sordoni         cilitates objective measurement of success and en-
+et al., 2015; Vinyals and Le, 2015; Li et al., 2016;     ables end-to-end goal-driven learning.
+Dodge et al., 2016). Unlike CoDraw, in these ap-
+proaches, symbols in the dialog are not grounded         3     CoDraw task and dataset
+into visual objects.
+                                                         In this section, we first detail our task, then present
+Emergent communication. Building on the sem-             the CoDraw dataset, and finally propose a scene
+inal works by Lewis (1969, 1975), a number of            similarity metric which allows automatic evalua-
+recent works study cooperative games between             tion of the reconstructed and original scene.
+agents where communication protocols emerge as
+a consequence of training the agents to accomplish       3.1    Task
+shared goals (Sukhbaatar et al., 2016; Foerster          Abstract scenes. To enable people to easily draw
+et al., 2016). These methods have typically been         semantically rich scenes on a canvas, we lever-
+applied to learn to communicate small amounts            age the Abstract Scenes dataset of Zitnick et al.
+of information, rather than the complete, semanti-       (2013) and Zitnick and Parikh (2013). This dataset
+cally meaningful scenes used in the CoDraw task.         consists of 10,020 semantically consistent scenes
+In addition, the learned communication protocols         created by human annotators. An example scene
+are usually not natural (Kottur et al., 2017) or in-     is shown in the left portion of Figure 1. Most
+terpretable, whereas the CoDraw task is designed         scenes contain 6 objects (min 6, max 17, mean
+to develop agents that use human language.               6.67). These scenes depict children playing in a
+Language and vision. The proposed CoDraw                 park, and are made from a library of 58 clip arts,
+game is related to several well-known language           including a boy (Mike) and a girl (Jenny) in one
+and vision tasks that study grounded language un-        of 7 poses and 5 expressions, and various other
+derstanding (Karpathy and Fei-Fei, 2015; Don-            objects including trees, toys, hats, animals, food,
+ahue et al., 2015; de Vries et al., 2016). For in-       etc. An abstract scene is created by dragging and
+stance, in contrast to image captioning (Vinyals         dropping multiple clip art objects to any (x, y) po-
+et al., 2017; Xu et al., 2015; Chen and Zitnick,         sition on the canvas. Spatial transformations can
+2015; Lu et al., 2017), visual question answer-          be applied to each clip art, including sizes (small,
+ing (Antol et al., 2015; Zhang et al., 2016; Goyal       normal, large) and two orientations (facing left or
+et al., 2016; Gao et al., 2015; Krishna et al., 2017;    right). The clip art serve simultaneously as a high-
+Malinowski and Fritz, 2014; Ren et al., 2015;            level visual representation and as a mechanism by
+Tapaswi et al., 2016; Yu et al., 2015; Zhu et al.,       which rich drawing actions can be carried out.
+2016) and recent embodied extensions (Das et al.,        Interface. We built a drag-and-drop interface
+2018), CoDraw involves multiple rounds of inter-         based on the Visual Dialog chat interface (Das
+actions between two agents. Both agents hold their       et al., 2017a) (see Figures 5 and 6 in Appendix A
+own partially observable states and may need to          for screen shots of the interface). The interface
+build a model of their partner’s state to collaborate    allows real-time interaction between two people.
+effectively. Compared to past work on generating         During the conversation, the Teller describes the
+abstract scenes from single captions (Zitnick et al.,    scene and answers any questions from the Drawer
+2013), scenes in CoDraw are reconstructed over           on the chat interface, while Drawer “draws” or re-
+multiple rounds, and the task requires Teller mod-       constructs the scene based on the Teller’s descrip-
+els to generate coherent and precise descriptions        tions and instructions. Each side is only allowed
+over the course of a full dialog. Compared to vi-        to send one message at a time, and must wait for
+sual dialog (Das et al., 2017a,b; Strub et al., 2017;    a reply before continuing. The maximum length
+Mostafazadeh et al., 2017) tasks, agents need to         of a single message is capped at 140 characters:
+additionally cooperate to change the environment         this prevents excessively verbose descriptions and
+with actions (e.g., move pieces around). Thus,           gives the Drawer more chances to participate in
+the agents have to possess the ability to adapt and      the dialog by encouraging the Teller to pause more
+hold a dialog about partially-constructed scenes         frequently. Both participants were asked to submit
+that will occur over the course of their interactions.   the task when they are both confident that Drawer
+In addition, we also want to highlight that CoDraw       has accurately reconstructed the scene of Teller.
+
+                                                     6497
+*Collected 9,993 sessions as of Apr 19 2017
+
+
+
+                                    41,195
+                            10K                                                                             2.0K                                                                    2.0K
+                                                                                                                                                                                                  Median
+
+
+
+
+   The number of messages
+                                       Median                                                                               Median
+
+
+
+
+                                                                                   The number of sessions                                                  The number of sessions
+                                       1                     Drawer       Teller                                            7                                                                     6
+                             8K                                                                             1.6K                                                                    1.6K
+                                                         Median
+                                                         16                                                                                                                         1.2K
+                             6K                                                                             1.2K
+
+                             4K                                                                              .8K                                                                    .8K
+
+                             2K                                                                              .4K                                                                    .4K
+
+                             0K                                                                              .0K                                                                    .0K
+                                   1    4   7 10 13 16 19 22 25 28 31 34 37                                        1   4   7 10 13 16 19 22 25 28 31 34                                    1 3 5 7 9 11 13 15 17 19
+     a.                                          The number of tokens               b.                                      The number of rounds             c.                               Duration (minutes)
+
+
+  Figure 2: Statistics of the CoDraw dataset. (a) The distribution of the number of tokens in Teller (blue) and Drawer
+  (green) messages. Note that the number of single-token messages by Drawers is 41,195 (62.06%). The median
+  token counts for Tellers and Drawers are 16 and 1, respectively. (b) The distribution of the numbers of conversation
+     2.0K The median is 7 rounds. (c) The distribution of the duration of dialog sessions. The median is 6 minutes.
+  rounds.
+
+
+
+
+The number of sessions
+                                 Median
+                                                                        4.2
+                            1.6K
+  To1.2K
+      focus the natural language on the high-level se-                                                                      3.3      Scene similarity metric
+  mantics of the scene rather than instructions call-                                                                       The goal-driven nature of the CoDraw task natu-
+      .8K
+  ing for the execution of low-level clip art manipu-                                                                       rally lends itself to evaluation by comparing the re-
+      .4K
+  lation actions, the Teller is not able to observe the                                                                     constructed scene to the original. For this purpose
+      .0K
+  Drawer’s     canvas while communicating.
+          0.0 0.4 0.8 1.2 1.6 2.0 2.4 2.8 3.2 3.6 4.0 4.4 4.8                                                               we define a scene similarity metric, which allows
+                                             Scene Similarity Metric (score)                                                us to automatically evaluate communication effec-
+  3.2                              Dataset
+                                                                                                                            tiveness both at the end of a dialog and at interme-
+  We collect 9,9933 dialogs where pairs of people                                                                           diate states. We use the metric to compare how
+  complete the CoDraw task, consisting of one dia-                                                                          well different machine-machine, human-machine,
+  log per scene in the Abstract Scenes dataset. The                                                                         and human-human pairs can complete the task.
+  dialogs contain of a total of 138K utterances and                                                                          1
+                                                                                                                               We represent a scene C as a set of clip art ob-
+  include snapshots of the intermediate state of the                                                                        jects c ∈ C, each of which consists of an identi-
+  Drawer’s canvas after each round of each conver-                                                                          fier id(c) that denotes its type, and additional fea-
+  sation. See Section 5 for a description of how we                                                                         tures such as size and x, y position. We denote
+  split the data into training, validation, and test sets.                                                                  by ids(C) the set of clip art types that occur in
+  Messages. Figure 2a shows the distribution of                                                                             the scene. Given two scenes, the intersection-over-
+  message lengths for both Drawers and Tellers.                                                                             union measure computed over clip art types is:
+  The message length distribution for the Drawer is                                                                                                        P
+  skewed toward 1 with passive replies like “ok”,                                                                                                nint        i 1i∈ids(C)∧i∈ids(Ĉ)
+                                                                                                                              IOU (C, Ĉ) =            =
+  “done”, etc. There does exist a heavy tail, which                                                                                             nunion      ids(C) ∪ ids(Ĉ)
+  shows that Drawers ask clarifying questions about
+                                                                                                                                                                                 (1)
+  the scene like “where is trunk of second tree, low
+                                                                                                                            where nint (nunion ) is the numbers of clip art types
+  or high”. On the other hand, Teller utterances
+                                                                                                                            in the intersection (union).
+  have a median length of 16 tokens and a vocab-
+                                                                                                                               To also incorporate features such as size and po-
+  ulary size of 4,555. Due to the limited number of
+                                                                                                                            sition, we replace the indicator function in the nu-
+  clip arts, the vocabulary is smaller than it would be
+                                                                                                                            merator with a term g(i, C, Ĉ) that measures at-
+  for real images. However, humans still use com-
+                                                                                                                            tribute similarity for shared clip art types. We also
+  positional language to describe clip art configura-
+                                                                                                                            introduce a pairwise similarity term h(i, j, C, Ĉ).
+  tions and attributes, and make references to previ-
+                                                                                                                            Overall, scene similarity is defined as:
+  ous discourse elements in their messages.
+  Rounds. Figure 2b shows the distribution of                                                                                                                 P
+                                                                                                                                                                 i<j h(i, j, C, Ĉ)
+                                                                                                                                           P
+                                                                                                                                               g(i, C, Ĉ)
+  the numbers of conversational rounds for dialog                                                                             s(C, Ĉ) = i                 +
+                                                                                                                                                nunion          n     (n − 1)
+  sessions. Most interactions are shorter than 20                                                                                         |       {z     } | union {zint          }
+                                                                                                                                                   unary                                          pairwise
+  rounds; the median number of rounds is 7.
+                                                                                                                                                                              (2)
+  Durations. In Figure 2c we see that the median
+                                                                                                                               The denominator terms normalize the metric to
+  session duration is 6 minutes. We had placed a
+                                                                                                                            penalize missing or extra clip art, and we set g and
+  20-minute maximum limit on each session.
+                                                                                                                            h such that our metric is on a 0-5 scale. The exact
+                             3
+                                 Excluding 27 empty scenes from the original dataset.                                       terms g and h are described in Appendix B.
+
+                                                                                                                       6498
+4     Models                                             Rule-based nearest-neighbor Teller. Our first
+                                                         Teller model uses a rule-based dialog policy where
+We model both the Teller and the Drawer, and
+                                                         the Teller describes exactly one clip art each time
+evaluate the agents using the metric described in
+                                                         it talks. The rule-based system determines which
+the previous section. Informed by our analysis of
+                                                         clip art to describe during each round of conver-
+the collected dataset (see Section 3.2), we make
+                                                         sation, following a fixed order that roughly starts
+several modeling assumptions compared to the full
+                                                         with objects in the sky (sun, clouds), followed by
+generality of the setup that humans were presented
+                                                         objects in the scene (trees, Mike, Jenny), ending
+with during data collection. These assumptions
+                                                         with small objects (sunglasses, baseball bat). The
+hold for all models studied in this paper.
+                                                         message for each object c is then copied from a
+Assumption 1: Silent Drawer. We choose to
+                                                         nearest neighbor in the data:
+omit the Drawer’s ability to ask clarification ques-
+tions: our Drawer models will not generate any
+                                                                         n                              o
+                                                               (single)            (−)         (+)
+                                                             R          = r ∈ R : Cr = ∅, Cr        =1
+messages and our Teller models will not con-
+dition on the text of the Drawer replies. This                                                             (3)
+is consistent with typical human replies such as                                              
+“ok” or “done” (around 62% of human Drawer                     r̂(c) = arg max s {c}, Cr(+)                (4)
+                                                                       r∈R(single)
+replies only use a single token) and the fact that
+                                                               m̂(c) = mr̂(c)                              (5)
+the Drawer talking is not strictly required to re-
+solve the information asymmetry inherent in the          where s is the scene similarity metric from Sec-
+task. We note that this assumption does not reduce       tion 3.3. This baseline approach is based on the
+the number of modalities needed to solve the task:       assumptions that the Drawer’s action was elicited
+there is still language generation on the Teller side,   by the Teller utterance immediately prior, and that
+in addition to language understanding, scene per-        the Teller’s utterance will have a similar meaning
+ception, and scene generation on the Drawer side.        when copied verbatim into a new conversation and
+Drawer models that can detect when a clarification       scene context.
+is required, and then generate a natural language        Rule-based nearest-neighbor Drawer. This
+clarification question is interesting future work.       Drawer model is the complement to the rule-based
+Assumption 2: Full clip art library. The other           nearest-neighbor Teller. It likewise follows a fixed
+assumption is that our drawer models can select          rule that the response to each Teller utterance
+from the full clip art library. Humans are only          should be the addition of a single clip art, and
+given access to a smaller set so that it can eas-        uses a character-level string edit distance d to se-
+ily fit in the user interface (Zitnick and Parikh,       lect which clip art object to add to the canvas:
+2013), while ensuring that all pieces needed to
+reconstruct the target scene are available. We                      r̂0 (m) = arg min d (m, mr )           (6)
+choose to adopt the full-library condition as the                           r∈R(single)
+standard for models because it is a stricter evalu-                           (+)
+                                                                    Ĉ(m) = Cr̂0 (m)                       (7)
+ation of whether the models are able to make cor-
+rect grounding decisions.                                4.2   Neural Drawer
+4.1    Rule-based nearest-neighbor methods               Our second Drawer model is based on the neu-
+                                                         ral network architecture shown in the left por-
+Simple methods can be quite effective even for           tion of Figure 3. At each round of conversation,
+what appear to be challenging tasks, so we be-           the Drawer conditions on the Teller’s last mes-
+gin by building models based on nearest-neighbors        sage, which is encoded into a vector using a bi-
+and rule-based approaches. We split the recorded         directional LSTM. The Drawer also uses as input
+human conversations available for training into a        a vector that represents the current state of the can-
+set of conversation rounds R (possibly from dif-         vas. These vectors are then processed by a dense
+ferent dialogs), where at each round r ∈ R:              feed-forward neural network to produce a vector
+   • Teller sends a message mr                           that represents the Drawer’s action, which consists
+                                       (−)
+   • Drawer removes clip art pieces Cr                   of adding a (possibly empty) set of clip art pieces
+                                   (+)
+   • Drawer adds clip art pieces Cr                      to the drawing. It is trained using a combination
+   • Drawer replies or ends the conversation             of cross-entropy losses (for categorical decisions
+
+                                                     6499
+                                     Drawer                                                                    Teller
+
+
+                                                                                         Sunshine     </S>     Mike     wearing sunglasses </S>      </TELL>
+
+                                                                                           Attend    Attend    Attend    Attend    Attend   Attend    Attend
+
+
+
+
+               Feed Forward                          Feed Forward
+
+
+
+                                                                                           Attend    Attend    Attend    Attend    Attend   Attend    Attend
+
+
+
+         <S>   Sunshine       </S>     <S>    Mike    wearing sunglasses </S>              <S>      Sunshine   <S>       Mike     wearing sunglasses <S>
+
+
+
+Figure 3: A sketch of our model architectures for the neural Drawer and Teller. The Drawer (left) conditions on
+the current state of the canvas and a BiLSTM encoding of the previous utterance to decide which clip art pieces to
+add to a scene. The Teller (right) uses an LSTM language model with attention to the scene (in blue) taking place
+before and after the LSTM. The “thought bubbles” represent intermediate supervision using an auxiliary task of
+predicting which clip art have not been described yet. In reinforcement learning, the intermediate scenes produced
+by the drawer are used to calculate rewards. Note that the language used here was constructed for illustrative
+purposes, and that the messages in our dataset are more detailed and precise.
+
+such as which clip art pieces to add and what ori-                              hood objective did not result in long-term coher-
+entation to use) and L2 losses that penalizes plac-                             ent dialogs for novel scenes. Rather than introduc-
+ing pieces at distant (x, y) coordinates; see Ap-                               ing a new architecture to address these deficien-
+pendix C for details.                                                           cies, we explore reducing them by using alterna-
+                                                                                tive training objectives. To better ensure that the
+4.3   Neural Teller: scene2seq                                                  model keeps track of which pieces of information
+For our neural Teller models, we adopt an archi-                                it has already communicated, we take advantage
+tecture that we call scene2seq (right portion of                                of the availability of drawings at each round of the
+Figure 3). This architecture is a conditional lan-                              recorded human dialogs and introduce an auxiliary
+guage model over the Teller’s side of the conver-                               loss based on predicting these drawings. To select
+sation with special next-utterance tokens to indi-                              language that is more likely to lead to successful
+cate when the Teller ends its current utterance and                             task completion, we further fine-tune our Teller
+waits for a reply from the Drawer.4 The language                                models to directly optimize the end-task goal us-
+model is implemented using an LSTM, where in-                                   ing reinforcement learning.
+formation about the ground-truth scene is incorpo-
+rated at both the input and output of each LSTM                                 4.3.1   Intermediate supervision
+cell through the use of an attention mechanism.                                 We incorporate state tracking into the scene2seq
+Attention occurs over individual clip art pieces:                               architecture through the use of an auxiliary loss.
+each clip art in the ground-truth scene is repre-                               This formulation maintains the end-to-end train-
+sented using a vector that is the sum of learned                                ing procedure and keeps test-time decoding ex-
+embeddings for different clip art attributes (e.g.                              actly the same; the only change is that during train-
+etype=Mike , esize=small , etc.) At test time, the Teller’s                     ing, at each utterance separator token, the output
+messages are constructed by decoding from the                                   from the LSTM is used to classify whether each
+language model using greedy word selection.                                     clip art in the ground truth has been drawn al-
+   To communicate effectively, the Teller must                                  ready or not. Here we make use of the fact that
+keep track of which parts of the scene it has and                               the CoDraw dataset records human drawer actions
+has not described, and also generate language that                              at each round of the conversation, not just at the
+is likely to accomplish the task objective when                                 end. The network outputs a score for each clip
+interpreted by the Drawer. We found that train-                                 art type, which is connected to a softmax loss for
+ing the scene2seq model using a maximum likeli-                                 the clip art in the ground truth scene (the scores
+                                                                                for absent clip arts do not contribute to the auxil-
+     4
+       Though none of the models in this paper handle lan-                      iary loss). We find that adding such a supervisory
+guage in the Drawer replies, these can be incorporated into
+the scene2seq framework similar to the approach of Lewis                        signal reduces the Teller’s propensity for repeating
+et al. (2017).                                                                  itself or omitting objects.
+
+                                                                           6500
+                                                                                         Ground Truth Scene    Human Reconstruction   Machine Reconstruction       Round 3 of Machine Conversa
+4.3.2      Reinforcement learning
+                                                                                                                                                               Teller: to the right of swing s
+The auxiliary loss helps the agent be more coher-                                                                                                              table . girl in front with hands
+                                                                                                                                                               smiling burger on ground in fron
+ent throughout the dialog, but it is still an indi-
+rect proxy for the end goal of having the Drawer                                                                                                             Drawer:
+successfully reconstruct the scene. By training                                                               similarity: 4.32           similarity: 4.85
+
+the agents    using reinforcement
+          Ground Truth Scene
+                                            learning
+                             Human Reconstruction
+                                                      (RL), it
+                                                   Machine Reconstruction       Round 3 of Machine Conversation              Round 8 of Machine Conversation
+is possible to more directly optimize for the goal                         Teller: to the right of swing set is big Teller: crown is tilted down to right
+                                                                           table . girl in front with hands out , not not straight on head . and i am going
+of the task. In this work we only train the Teller                         smiling burger on ground in front of her to peek also
+with RL, because the Teller has challenges main-
+taining a long-term strategy throughout a long dia-                        Drawer:                                      Drawer:
+log, whereas preliminary results           showed that
+                               similarity: 4.32            mak-
+                                                     similarity: 4.85
+
+ing local decisions is less detrimental for Drawers.
+The scene2seq Teller architecture remains un-                             Figure 4: A rule-based nearest-neighbor Teller and
+changed, and each action from the agent is to out-                        Drawer pair “trained” on the same data outperforms hu-
+put a word or one of two special tokens: a next-                          mans for this scene according to the similarity metric,
+utterance token and a stop token. After each next-                        but the language used by the models doesn’t always
+utterance token, our neural Drawer model is used                          correspond in meaning to the actions taken. The top
+                                                                          row shows a scene from the test set and corresponding
+to take an action in the scene and the resulting
+                                                                          human/model reconstructions. The bottom row shows
+change in scene similarity metric is used as a re-                        the Teller message and Drawer action from two rounds
+ward. However, this reward scheme alone has an                            of conversation by the machine agents.
+issue: once all objects in the scene are described,
+any further messages will not result in a change
+in the scene and have a reward of zero. As a                              giving Drawer models the ability to ask clarifying
+result, there is no incentive to end the conversa-                        questions, which further suggests that script-based
+tion. We address this by applying a penalty of                            evaluation can reasonably measure model quality.
+0.3 to the reward whenever the Drawer makes no                            Machine-machine evaluation. To evaluate Teller
+changes to the scene. We train our Teller with RE-                        models in a goal-driven manner, a “script” from
+INFORCE (Williams, 1992), while the parameters                            the dataset is not sufficient. We instead consider
+of the Drawer are held fixed.                                             an evaluation where a Teller model and Drawer
+                                                                          model are paired, and their joint performance is
+5 Training protocol and evaluation                                        evaluated using the scene similarity metric.
+
+To evaluate our models, we pair our models with                                   5.1     Crosstalk training protocol
+other models, as well as with a human.                                            Automatically evaluating agents, especially in the
+Human-machine pairs. We modified the inter-                                       machine-machine paired setting, requires some
+face used for data collection to have each trained                                care because a pair of agents can achieve a perfect
+model to play one game with a human per scene                                     score while communicating in a shared code that
+in the test set. We then compare the scene recon-                                 bears no resemblance to natural language. There
+struction quality between human-model pairs for                                   are several ways such co-adaptation can develop.
+various models and with human-human pairs.                                        One is by overfitting to the training data to the
+Script-based Drawer evaluation. In addition to                                    extent that it’s used as a codebook – we see this
+human evaluation, we would like to have auto-                                     with the rule-based nearest-neighbor agents de-
+mated evaluation protocols that can quickly es-                                   scribed in Section 4.1, where a Drawer-Teller pair
+timate the quality of different models. Drawer                                    “trained” on the same data outperforms humans
+models can be evaluated against a recorded hu-                                    on the CoDraw task. An examination of the lan-
+man conversation from a script (a recorded dia-                                   guage, however, reveals that only limited gener-
+log from the dataset) by measuring scene simi-                                    alization has taken place (see Figure 4). Another
+larity at the end of the dialog. While this setup                                 way that agents can co-adapt is if they are trained
+does not capture the full interactive nature of the                               jointly, for example using reinforcement learning.
+task, the Drawer model still receives human de-                                   To limit these sources of co-adaptation, we pro-
+scriptions of the scene and should be able to recon-                              pose a training protocol we call “crosstalk.” In this
+struct it. Our modeling assumptions include not                                   setting, the training data is split in half, and the
+
+                                                                           6501
+                            Teller                            Drawer                          Scene similarity
+                        
+                            Script (replays human messages)   Rule-Based Nearest Neighbor           0.94
+      Script-based
+                        
+                            Script (replays human messages)   Neural Network                        3.39
+                            Script (replays human messages)   Human                                 3.83
+                        
+                           Rule-based Nearest Neighbor       Human                                 3.21
+
+      Human-Machine
+                        
+                            Scene2seq (imitation learning)    Human                                 2.69
+                        
+                        
+                             + auxiliary loss                Human                                 3.04
+                                + RL fine-tuning              Human                                 3.65
+                           Rule-based Nearest Neighbor       Neural Network                        3.08
+
+      Machine-Machine
+                        
+                            Scene2seq (imitation learning)    Neural Network                        2.67
+                        
+                        
+                             + auxiliary loss                Neural Network                        3.02
+                                + RL fine-tuning              Neural Network                        3.67
+                            Human                             Human                                 4.17
+
+Table 1: Results for our models on the test set, using three types of evaluation: script-based (i.e. replaying Teller
+utterances from the dataset), human-machine, and machine-machine pair evaluation.
+
+
+Teller and Drawer are trained separately on dis-                  from interactively pairing human Drawers with a
+joint halves of the training data. When joint train-              Teller that recites the scripted messages. While
+ing of a Teller-Drawer pair is required (as with re-              average scene similarity is lower than when us-
+inforcement learning), the training process is run                ing live human Tellers (3.83 vs. 4.17), the scripts
+separately for both halves of the training data, but              are sufficient to achieve over 91% of the effec-
+evaluation pairs a Teller trained on the first par-               tiveness of the same Teller utterances when they
+tition with a Drawer trained on the second. This                  were communicated live (according to our met-
+ensures that models can succeed only by commu-                    ric). The drop in similarity may be in part be-
+nicating in a way that generalizes to new conver-                 cause the Teller can’t answer clarifying questions
+sation partners, and not via a highly specialized                 specific to the Drawer’s personal understanding of
+codebook specific to model instances.                             the instructions. Note that a human Drawer with
+    Taking the crosstalk training protocol into                   a script-based Teller still outperforms our best
+account, the dataset split we use for all ex-                     Drawer model paired with a script-based Teller.
+periments is: 40% Teller training data (3,994                     Benefits of intermediate supervision and goal-
+scenes/dialogs), 40% Drawer training data                         driven training. Pairing our models with humans
+(3,995), 10% development data (1,002) and 10%                     shows that the scene2seq Teller model trained with
+testing data (1,002).                                             imitation learning is worse than the rule-based
+                                                                  nearest-neighbor baseline (2.69 vs. 3.21), but that
+6   Results                                                       the addition of an auxiliary loss followed by fine-
+Results for our models are shown in Table 1. All                  tuning with reinforcement learning allow it to out-
+numbers are scene similarities, averaged across                   perform the baseline (3.65 vs. 3.21). However,
+scenes in the test set.                                           there is still a gap compared to human Tellers (3.65
+Neural Drawer is the best Drawer model. In                        vs. 4.17). Many participants in our human study
+the script setting, our neural Drawer is able to out-             noted that they received unclear instructions from
+perform the rule-based nearest-neighbor baseline                  the models they were paired with, or expressed
+(3.39 vs. 0.94) and close most of the gap between                 frustration that their partners could not answer
+baseline (0.94) and human performance (4.17).                     clarifying questions as a way of resolving such sit-
+Validity of script-based Drawer evaluation. To                    uations. Recall that our Teller models currently
+test the validity of script-based Drawer evalua-                  ignore any utterances from the Drawer.
+tion – where a Drawer is paired with a Teller that                Correlation between fully-automated and
+recites the human script from the dataset corre-                  human-machine evaluation. We also report the
+sponding to the test scenes – we include results                  result of paired evaluation for different Teller
+
+                                                              6502
+models and our best Drawer, showing that the             driven evaluation both at the end and as a measure
+relative rankings of the different Teller types          of intermediate progress. We introduce a dataset
+match those we see when models are paired with           and models for this task, and propose a crosstalk
+humans. This shows that automated evaluation             training + evaluation protocol that is more gener-
+while following the crosstalk training protocol is       ally applicable to studying emergent communica-
+a suitable automated proxy for human-evaluation.         tion. The models we present in this paper show
+                                                         levels of task performance that are still far from
+6.1    Typical errors                                    what humans can achieve. Long-term planning
+The errors made by Teller reflect two key chal-          and contextual reasoning as two key challenges for
+lenges posed by the CoDraw task: reasoning about         this task that our models only begin to address. We
+the context of the conversation and what has al-         hope that the grounded, goal-driven communica-
+ready been drawn so far, and planning ahead to           tion setting that CoDraw is a testbed for can lead
+fully and effectively communicate the required           to future progress in building agents that can speak
+information. A common mistake the rule-based             more naturally and better maintain coherency over
+nearest-neighbor Teller makes is to reference ob-        a long dialog, while being grounded in perception
+jects that are not present in the current scene. Fig-    and actions.
+ure 4 shows an example (bottom left) where the
+                                                         Acknowledgments
+Teller has copied a message referencing a “swing”
+that does not exist in the current scene. In a sam-      We thank C. Lawrence Zitnick for helpful com-
+ple of 5 scenes from the test set, the rule-based        ments and discussion. Byoung-Tak Zhang was
+nearest-neighbor Teller describes a non-existent         partly supported by the Institute for Information &
+object 11 times, compared to just 1 time for the         Communications Technology Promotion (R0126-
+scene2seq Teller trained with imitation learning.        16-1072-SW.StarLab, 2017-0-01772-VTT) grant
+The scene2seq Teller, on the other hand, fre-            funded by the Korea government.
+quently describes clip art pieces multiple times or
+forgets to mention some of them: in the same sam-        References
+ple of scenes, it re-describes an object 10 times
+(vs. 2 for the baseline) and fails to mention 11         Peter Anderson, Qi Wu, Damien Teney, Jake Bruce,
+                                                           Mark Johnson, Niko Sünderhauf, Ian Reid, Stephen
+objects (vs. 2.) The addition of an auxiliary loss         Gould, and Anton van den Hengel. 2018. Vision-
+and RL fine-tuning reduces these classes of errors         and-language navigation: Interpreting visually-
+while avoiding frequent descriptions of irrelevant         grounded navigation instructions in real environ-
+objects (0 references to non-existent objects, 3 in-       ments. In Proceedings of the IEEE Conference on
+                                                           Computer Vision and Pattern Recognition (CVPR),
+stances of re-describing an object, and 4 objects
+                                                           volume 2.
+omitted.)
+   On the Drawer side, the most salient class of         Stanislaw Antol, Aishwarya Agrawal, Jiasen Lu, Mar-
+mistakes made by the neural network model is se-            garet Mitchell, Dhruv Batra, C. Lawrence Zitnick,
+                                                            and Devi Parikh. 2015. VQA: Visual Question An-
+mantically inconsistent placement of multiple clip          swering. In IEEE International Conference on Com-
+art pieces. Several instances of this can be seen in        puter Vision.
+Figure 9 in Appendix D, where the Drawer places
+a hat in the air instead of on a person’s head, or       Lawrence W Barsalou. 1999. Perceptions of per-
+                                                           ceptual symbols. Behavioral and brain sciences,
+where the drawn clip art pieces overlap in a visu-         22(4):637–660.
+ally unnatural way.
+   Qualitative examples of both human and model          Steven Bird, Ewan Klein, and Edward Loper.
+                                                            2009. Natural language processing with Python.
+behavior are provided in Appendix D.
+                                                            ”O’Reilly Media, Inc.”.
+
+7     Conclusion                                         Antoine Bordes, Y-Lan Boureau, and Jason Weston.
+                                                           2017. Learning End-to-End Goal-Oriented Dialog.
+In this paper, we introduce CoDraw: a collabora-           In 5th International Conference on Learning Repre-
+tive task designed to facilitate learning of effective     sentations.
+natural language communication in a grounded             Xinlei Chen and C Lawrence Zitnick. 2015. Mind’s
+context. The task combines language, percep-               eye: A recurrent visual representation for image cap-
+tion, and actions while permitting automated goal-         tion generation. In Proceedings of the IEEE con-
+
+                                                     6503
+  ference on computer vision and pattern recognition,     Yash Goyal, Tejas Khot, Douglas Summers-Stay,
+  pages 2422–2431.                                          Dhruv Batra, and Devi Parikh. 2016. Making the
+                                                            V in VQA Matter: Elevating the Role of Image Un-
+Andrea F. Daniele, Mohit Bansal, and Matthew R. Wal-        derstanding in Visual Question Answering. arXiv
+  ter. 2016. Navigational instruction generation as in-     preprint arXiv:1612.00837.
+  verse reinforcement learning with neural machine
+  translation. CoRR, abs/1610.03164.                      Stevan Harnad. 1990. The symbol grounding problem.
+                                                             Physica D: Nonlinear Phenomena, 42(1-3):335–
+Abhishek Das, Samyak Datta, Georgia Gkioxari, Ste-           346.
+  fan Lee, Devi Parikh, and Dhruv Batra. 2018. Em-
+  bodied question answering. In Proceedings of the        He He, Anusha Balakrishnan, Mihail Eric, and Percy
+  IEEE Conference on Computer Vision and Pattern            Liang. 2017. Learning symmetric collaborative di-
+  Recognition (CVPR).                                       alogue agents with dynamic knowledge graph em-
+                                                            beddings. In Proceedings of the 55th Annual Meet-
+Abhishek Das, Satwik Kottur, Khushi Gupta, Avi
+                                                            ing of the Association for Computational Linguistics
+  Singh, Deshraj Yadav, José M. F. Moura, Devi
+                                                            (Volume 1: Long Papers), pages 1766–1776. Asso-
+  Parikh, and Dhruv Batra. 2017a. Visual Dialog. In
+                                                            ciation for Computational Linguistics.
+  IEEE Conference on Computer Vision and Pattern
+  Recognition.                                            Andrej Karpathy and Li Fei-Fei. 2015. Deep visual-
+Abhishek Das, Satwik Kottur, José M. F. Moura, Stefan      semantic alignments for generating image descrip-
+  Lee, and Dhruv Batra. 2017b. Learning Coopera-            tions. In Proceedings of the IEEE conference
+  tive Visual Dialog Agents with Deep Reinforcement         on computer vision and pattern recognition, pages
+  Learning. arXiv preprint arXiv:1703.06585.                3128–3137.
+
+Jesse Dodge, Andreea Gane, Xiang Zhang, Antoine           Satwik Kottur, José Moura, Stefan Lee, and Dhruv Ba-
+   Bordes, Sumit Chopra, Alexander Miller, Arthur           tra. 2017. Natural language does not emerge ‘natu-
+   Szlam, and Jason Weston. 2016. Evaluating Pre-           rally’ in multi-agent dialog. In Proceedings of the
+   requisite Qualities for Learning End-to-End Dialog       2017 Conference on Empirical Methods in Natural
+   Systems. In 4th International Conference on Learn-       Language Processing, pages 2962–2967. Associa-
+   ing Representations.                                     tion for Computational Linguistics.
+
+Jeffrey Donahue, Lisa Anne Hendricks, Sergio Guadar-      Ranjay Krishna, Yuke Zhu, Oliver Groth, Justin John-
+   rama, Marcus Rohrbach, Subhashini Venugopalan,           son, Kenji Hata, Joshua Kravitz, Stephanie Chen,
+   Kate Saenko, and Trevor Darrell. 2015. Long-term         Yannis Kalantidis, Li-Jia Li, David A. Shamma,
+   recurrent convolutional networks for visual recogni-     Michael S. Bernstein, and Fei-Fei Li. 2017. Visual
+   tion and description. In Proceedings of the IEEE         Genome: Connecting Language and Vision Using
+   conference on computer vision and pattern recogni-       Crowdsourced Dense Image Annotations. Interna-
+   tion, pages 2625–2634.                                   tional Journal of Computer Vision, 123(1):32–73.
+
+Jakob Foerster, Yannis M Assael, Nando de Freitas,        Oliver Lemon, Kallirroi Georgila, James Henderson,
+   and Shimon Whiteson. 2016. Learning to Com-              and Matthew Stuttle. 2006. An isu dialogue system
+   municate with Deep Multi-Agent Reinforcement             exhibiting reinforcement learning of dialogue poli-
+   Learning. In Advances in Neural Information Pro-         cies: generic slot-filling in the talk in-car system. In
+   cessing Systems 29, pages 2137–2145.                     Proceedings of the Eleventh Conference of the Euro-
+                                                            pean Chapter of the Association for Computational
+Daniel Fried, Jacob Andreas, and Dan Klein. 2018a.          Linguistics: Posters & Demonstrations, pages 119–
+  Unified pragmatic models for generating and follow-       122. Association for Computational Linguistics.
+  ing instructions. In Proceedings of the 2018 Confer-
+  ence of the North American Chapter of the Associ-       David Lewis. 1969. Convention: A Philosophical
+  ation for Computational Linguistics: Human Lan-           Study. Harvard University Press.
+  guage Technologies, Volume 1 (Long Papers), pages
+  1951–1963. Association for Computational Linguis-       David Lewis. 1975. Languages and language. In Keith
+  tics.                                                     Gunderson, editor, Minnesota Studies in the Phi-
+                                                            losophy of Science, pages 3–35. University of Min-
+Daniel Fried, Ronghang Hu, Volkan Cirik, Anna               nesota Press.
+  Rohrbach, Jacob Andreas, Louis-Philippe Morency,
+  Taylor Berg-Kirkpatrick, Kate Saenko, Dan Klein,        Mike Lewis, Denis Yarats, Yann Dauphin, Devi Parikh,
+  and Trevor Darrell. 2018b. Speaker-follower mod-          and Dhruv Batra. 2017. Deal or no deal? end-to-end
+  els for vision-and-language navigation. In Proceed-       learning of negotiation dialogues. In Proceedings of
+  ings of NIPS.                                             the 2017 Conference on Empirical Methods in Nat-
+                                                            ural Language Processing, pages 2443–2453. Asso-
+Haoyuan Gao, Junhua Mao, Jie Zhou, Zhiheng Huang,           ciation for Computational Linguistics.
+  Lei Wang, and Wei Xu. 2015. Are You Talking to a
+  Machine? Dataset and Methods for Multilingual Im-       Jiwei Li, Alexander H. Miller, Sumit Chopra,
+  age Question Answering. In Advances in neural in-          Marc’Aurelio Ranzato, and Jason Weston. 2017a.
+  formation processing systems 28, pages 2296–2304.          Dialogue Learning with Human-in-the-Loop. In 5th
+
+                                                      6504
+  International Conference on Learning Representa-      Florian Strub, Harm de Vries, Jeremie Mary, Bilal
+  tions.                                                   Piot, Aaron Courville, and Olivier Pietquin. 2017.
+                                                           End-to-end optimization of goal-driven and visu-
+Jiwei Li, Alexander H. Miller, Sumit Chopra,               ally grounded dialogue systems. arXiv preprint
+   Marc’Aurelio Ranzato, and Jason Weston. 2017b.          arXiv:1703.05423.
+   Learning through Dialogue Interactions by Ask-
+   ing Questions. In 5th International Conference on    Sainbayar Sukhbaatar, Arthur Szlam, and Rob Fer-
+   Learning Representations.                              gus. 2016. Learning Multiagent Communication
+                                                          with Backpropagation. In Advances in Neural Infor-
+Jiwei Li, Will Monroe, Alan Ritter, and Dan Jurafsky.     mation Processing SystemsNeural Information Pro-
+   2016. Deep Reinforcement Learning for Dialogue         cessing Systems 29, pages 2244–2252.
+   Generation. In 2016 Conference on Empirical Meth-
+   ods in Natural Language Processing, pages 1192–      Makarand Tapaswi, Yukun Zhu, Rainer Stiefelhagen,
+   1202.                                                 Antonio Torralba, Raquel Urtasun, and Sanja Fidler.
+                                                         2016. MovieQA: Understanding Stories in Movies
+Reginald Long, Panupong Pasupat, and Percy Liang.        through Question-Answering. In IEEE Conference
+  2016. Simpler context-dependent logical forms via      on Computer Vision and Pattern Recognition.
+  model projections. In Proceedings of the 54th An-
+  nual Meeting of the Association for Computational     Stefanie A Tellex, Thomas Fleming Kollar, Steven R
+  Linguistics (Volume 1: Long Papers), pages 1456–         Dickerson, Matthew R Walter, Ashis Banerjee, Seth
+  1465. Association for Computational Linguistics.         Teller, and Nicholas Roy. 2011. Understanding nat-
+                                                           ural language commands for robotic navigation and
+Jiasen Lu, Caiming Xiong, Devi Parikh, and Richard         mobile manipulation. In Twenty-Fifth AAAI Confer-
+   Socher. 2017. Knowing When to Look: Adaptive            ence on Artificial Intelligence.
+   Attention via A Visual Sentinel for Image Caption-
+   ing. In IEEE Conference on Computer Vision and       Orioi Vinyals and Quoc V. Le. 2015. A Neural Conver-
+   Pattern Recognition.                                   sational Model. In ICML Deep Learning Workshop
+                                                          2015.
+Mateusz Malinowski and Mario Fritz. 2014. A Multi-
+ World Approach to Question Answering about Real-
+                                                        Oriol Vinyals, Alexander Toshev, Samy Bengio, and
+ World Scenes based on Uncertain Input. In Ad-
+                                                          Dumitru Erhan. 2017. Show and Tell: Lessons
+ vances in Neural Information Processing Systems
+                                                          learned from the 2015 MSCOCO Image Captioning
+ 27, pages 1682–1690.
+                                                          Challenge. IEEE transactions on pattern analysis
+Hongyuan Mei, Mohit Bansal, and Matthew R. Wal-           and machine intelligence, 39(4):652–663.
+  ter. 2015. Listen, attend, and walk: Neural mapping
+  of navigational instructions to action sequences.     Adam Vogel and Daniel Jurafsky. 2010. Learning to
+  CoRR, abs/1506.04089.                                   follow navigational directions. In Proceedings of the
+                                                          48th Annual Meeting of the Association for Compu-
+Nasrin Mostafazadeh, Chris Brockett, Bill Dolan,          tational Linguistics, pages 806–814. Association for
+  Michel Galley, Jianfeng Gao, Georgios P. Sp-            Computational Linguistics.
+  ithourakis, and Lucy Vanderwende. 2017. Image-
+  Grounded Conversations: Multimodal Context for        Harm de Vries, Florian Strub, Sarath Chandar, Olivier
+  Natural Question and Response Generation. arXiv         Pietquin, Hugo Larochelle, and Aaron Courville.
+  preprint arXiv:1701.08251.                              2016.    GuessWhat?! Visual object discovery
+                                                          through multi-modal dialogue.       arXiv preprint
+Mengye Ren, Ryan Kiros, and Richard Zemel. 2015.          arXiv:1611.08481.
+ Exploring Models and Data for Image Question An-
+ swering. In Advances in Neural Information Pro-        Matthew R. Walter, Sachithra Hemachandra, Bianca
+ cessing Systems 28, pages 2935–2943.                    Homberg, Stefanie Tellex, and Seth Teller. 2014.
+                                                         A framework for learning semantic maps from
+Lifeng Shang, Zhengdong Lu, and Hang Li. 2015.           grounded natural language descriptions. The Inter-
+   Neural Responding Machine for Short-Text Conver-      national Journal of Robotics Research, 33(9):1167–
+   sation. In 53rd Annual Meeting of the Association     1190.
+   for Computational Linguistics and the 7th Interna-
+   tional Joint Conference on Natural Language Pro-     Sida I. Wang, Samuel Ginn, Percy Liang, and
+   cessing, pages 1577–1586.                               Christoper D. Manning. 2017. Naturalizing a Pro-
+                                                           gramming Language via Interactive Learning. In
+Alessandro Sordoni, Michel Galley, Michael Auli,           55th Annual Meeting of the Association for Compu-
+  Chris Brockett, Yangfeng Ji, Margaret Mitchell,          tational Linguistics.
+  Jian-Yun Nie, Jianfeng Gao, and William B. Dolan.
+  2015. A Neural Network Approach to Context-           Sida I. Wang, Percy Liang, and Christopher D. Man-
+  Sensitive Generation of Conversational Responses.        ning. 2016. Learning Language Games through In-
+  In 2015 Annual Conference of the North American          teraction. In 54th Annual Meeting of the Association
+  Chapter of the ACL, pages 196–205.                       for Computational Linguistics, pages 2368–2378.
+
+                                                    6505
+Zhuoran Wang and Oliver Lemon. 2013. A simple
+  and generic belief tracking mechanism for the dialog
+  state tracking challenge: On the believability of ob-
+  served information. In SIGDIAL 2013 Conference,
+  pages 423–432.
+Ronald J Williams. 1992. Simple statistical gradient-
+  following algorithms for connectionist reinforce-
+  ment learning. Machine learning, 8(3-4):229–256.
+Kelvin Xu, Aaron Courville, Richard S Zemel, and
+  Yoshua Bengio. 2015. Show, Attend and Tell : Neu-
+  ral Image Caption Generation with Visual Atten-
+  tion. In 32nd International Conference on Machine
+  Learning.
+Licheng Yu, Eunbyung Park, Alexander C Berg, and
+  Tamara L. Berg. 2015. Visual Madlibs : Fill in the
+  blank Description Generation and Question Answer-
+  ing. In IEEE International Conference on Computer
+  Vision, pages 2461–2469.
+Peng Zhang, Yash Goyal, Douglas Summers-Stay,
+  Dhruv Batra, and Devi Parikh. 2016. Yin and Yang:
+  Balancing and Answering Binary Visual Questions.
+  In IEEE Conference on Computer Vision and Pattern
+  Recognition, pages 5014–5022.
+Yuke Zhu, Oliver Groth, Michael Bernstein, and Li Fei-
+  Fei. 2016. Visual7W: Grounded Question Answer-
+  ing in Images. In IEEE Conference on Computer
+  Vision and Pattern Recognition, pages 4995–5004.
+C. Lawrence Zitnick and Devi Parikh. 2013. Bringing
+   semantics into focus using visual abstraction. Pro-
+   ceedings of the IEEE Computer Society Conference
+   on Computer Vision and Pattern Recognition, pages
+   3009–3016.
+C. Lawrence Zitnick, Devi Parikh, and Lucy Vander-
+   wende. 2013. Learning the visual interpretation of
+   sentences. Proceedings of the IEEE International
+   Conference on Computer Vision, pages 1681–1688.
+
+
+
+
+                                                      6506
+                                                                                                                                               Chat to Complete!
+                                                   Instructions
+
+                                                     Instructions for Teller
+                                                 1 Your fellow Turker will ask you questions about your secret scene.
+                                                 2 Your objective is to help the fellow Turker recreate the scene. You typically describe the details of the image and/or answer their questions.
+
+
+                                                                                You have to help the fellow Turker to draw the image by answering given questions or
+A     Interface and data collection                                                                        describe the details of the image.
+
+
+A.1    Interface                                                                                                                                                                                            Fellow Turker connected. Now you can send
+                                                                                                                                                                                                                            messages.
+
+
+
+Figure 5 shows the interface for the Teller, and
+Figure 6 shows the interface for the Drawer. Fol-
+lowing previous works (Zitnick et al., 2013; Zit-
+nick and Parikh, 2013), Drawers are given 20 clip
+art objects selected randomly from the 58 clip art
+objects in the library, while ensuring that all ob-
+jects required to reconstruct the Teller’s scene are                                                                                                                                                      Type Message Here:
+
+
+                                                                                                                                                                                                            Message                               Send
+available.
+                                                                                                                                                                                                                 Use Chance             Finish HIT!
+
+
+
+
+A.2    Additional interaction: a chance to peek
+                                                                    Figure 5: User interface for a Teller. The left image is
+To make sure that the natural language focused on                   an abstract scene from Zitnick and Parikh (2013). The
+the high-level semantics of the scene rather than                   Teller sends messages using an input box. The Teller
+instructions calling for the execution of low-level                 has a single chance to peekChat  attothe  Drawer’s canvas to
+                                                                                                         Complete!
+clip art manipulation actions, we did not allow                     correct     mistakes. The Teller can decide when to finish
+                                                                          Instructions
+
+
+Teller to continuously observe Drawer’s canvas.                     the session.
+                                                                           Instructions for Drawer
+                                                                                 
+                                                                                 1 Your objective is to create a scene that matches the Teller's secret scene.
+                                                                                 2 Feel free to raise questions about the scene, which your fellow Turker will answer. They can see their secret scene.
+
+However, direct visual feedback may be necessary                                                You have to draw the same image as the fellow Turker's by asking about the image.
+
+to get the all the details right. We also hypoth-
+                                                                                                                                                                                                                      Fellow Turker connected. Now you can send
+
+esize that such feedback would help human par-                                                                                                                                                                                        messages.
+
+
+
+
+ticipants calibrate themselves when they are new
+to the task (models do not have this issue because
+of the rich supervisory signal available in the col-
+lected dataset.)
+   To capture this idea, we give one chance for the
+                                                                                                                                                                                                                  Type Message Here:
+
+
+Teller to look at the Drawer’s canvas using a ‘peek’                                                                                                                                                                  Message                          Send
+
+
+
+
+button in the interface. Communication is only al-                                                                                                                                                                         Use Chance         Finish HIT!
+
+
+
+
+lowed after the peek window is closed.
+                                                                    Figure 6: User interface for a Drawer. The Drawer
+   Although we consider the ability to peek to be a                 sees an empty canvas and a randomly generated draw-
+part of the CoDraw task, we leave for future work                   ing palette of Mike, Jenny, and 18 other objects, cho-
+the creation of models that can strategically reason                sen from a library of 58 clip arts. We ensure that using
+about when to use this chance in a way that max-                    the available objects, the Drawer can fully reproduce
+imizes task effectiveness. We note that omitting                    the scene. Using the library, the Drawer can draw on
+this behavior from the Teller models described in                   the canvas in a drag-and-drop fashion. The Drawer can
+                                                                    also send messages using the input box. However, the
+this paper does not decrease the number of modal-
+                                                                    peek button is disabled: only the Teller can use it.
+ities needed to complete the task – our models
+still incorporate language understanding, language
+generation, perception, and action.                                 Across all workers, the maximum, median, and
+                                                                    minimum numbers of tasks finished by a worker
+A.3    Participant statistics                                       are 1,419, 3, and 1, respectively.
+We found that approximately 13.6% of human par-
+ticipants disconnected early, prior to fully com-                   A.4                   Pre-processing
+pleting the task with their partner. We paid par-                   We pre-process all collected Teller and Drawer ut-
+ticipants who stayed in the conversation and had                    terances using the Bing Spell Check API5 . The
+posted at least three messages. However, we ex-                     text is then tokenized using the Python Natural
+clude those incomplete sessions in the dataset, and                 Language Toolkit, nltk (Bird et al., 2009). We
+only use the completed sessions.                                    release the token sequences after pre-processing as
+   There are 616 unique participants represented                    part of the CoDraw dataset, so that different mod-
+in our collected data. Among these workers, the                                 5
+                                                                        https://www.microsoft.
+5 most active have done 26.63% of all finished                      com/cognitive-services/en-us/
+tasks (1,419, 1,358, 1,112, 1,110, and 1,068 tasks).                bing-spell-check-api
+
+                                                      6507
+                    (a)                                      (b)                                          (c)
+
+Figure 7: (a) The distribution of overall scores at the end of the dialog. (b-c) Average scene similarity plotted for
+different conversation rounds. In (b), only conversations that have reached the given number of rounds are included.
+In (c), conversations that end early are padded to 35 rounds through the addition of empty messages/actions.
+
+
+els may be compared in a standard set of data con-                 pieces is measured using the term
+ditions. At the same time, raw (unprocessed) text
+is also made available, to allow revisiting the pre-               g(c, ĉ) = w0
+processing decisions should the need arise.                          − w1 1ĉ faces the wrong direction
+                                                                     − w2 1ĉ is Mike or Jenny and has the wrong facial expression
+B       Scene similarity metric                                      − w3 1ĉ is Mike or Jenny and has the wrong body pose
+                                                                     − w4 1ĉ has the wrong size
+                                                                          q
+The clip art library consists of 58 base clip art                    − w5 (x(ĉ) − x(c))2 + (y(ĉ) − y(c))2
+types (e.g. the sun, a cloud, Mike, Jenny, soc-
+cer ball, etc.) Each clip art object c consists of
+an identifier id(c) that denotes its type, an indica-
+                                                                   and similarity for pairs of clip art pieces is cap-
+tor feature vector f (c) that determines properties
+                                                                   tured by the term
+such such as size and orientation (e.g. 1size=small ,
+1size=medium , etc. for a total of 41 binary features),              h(ci , cj , ĉi , ĉj ) = − w6 1(x̂ci −x̂cj )(xci −xcj )<0
+and two real-valued features x(c) and y(c) that en-
+code the x and y position on the canvas, normal-                                            − w7 1(ŷci −ŷcj )(yci −ycj )<0
+ized to the 0-1 range.
+   We represent a scene C as a set of individual
+clip art objects c ∈ C. We denote by ids(C) the                    We use parameters
+set of clip art types that occurs in the scene. Fol-
+                                                                               w = [5, 1, 0.5, 0.5, 1, 1, 1, 1]
+lowing Zitnick et al. (2013), a given clip art type
+may occur at most once in the scene; let C[i] be                   which provides a balance between the different
+the clip art c ∈ C such that id(c) = i.                            components and ensures that scene similarities are
+  Given a ground-truth scene C and a predicted                     constrained to be between 0 and 5.
+scene Ĉ scene similarity s is defined as:                            Figure 7a shows the distribution of scene sim-
+                                                                   ilarity scores throughout the dataset. Figure 7b-c
+              P                                                    shows the progress of scene similarity scores over
+                  i∈ids(C)∩ids(Ĉ) g(C[i], Ĉ[i])                  the rounds of a conversation. An average conver-
+s(C, Ĉ) =                                          +
+                     |ids(C) ∪ ids(Ĉ)|                            sation is done improving the scene similarity after
+              |             {z
+                              unary
+                                                }                  about 5 rounds, but for longer conversations that
+    P                                                              continue to 23 rounds, there is still room for im-
+        i,j∈ids(C)∩ids(Ĉ),i<j h(C[i], C[j], Ĉ[i], Ĉ[j])         provement.
+        |ids(C) ∪ ids(Ĉ)|(|ids(C) ∩ ids(Ĉ)| − 1)
+    |                       {z                     }
+                            pairwise
+
+
+
+where similarity at the level of individual clip art
+
+                                                         6508
+C    Neural Drawer architecture                           The action representation vaction has the form:
+
+In this section, we describe in greater detail                        vaction = [a0 ; a1 ; . . . ; a57 ]
+our neural network architecture approach for the                          
+                                                                                  q(i ∈ ids(C))
+                                                                                                         
+Drawer. Contextual reasoning is an important part                         q(f0 (C[i]) = 1|i ∈ ids(C))
+of the CoDraw task: each message from the Teller                          
+                                                                          q(f1 (C[i]) = 1|i ∈ ids(C))
+                                                                                                         
+can relate back to what the Drawer has previously             where ai = 
+                                                                          
+                                                                                             ..
+                                                                                                         
+                                                                                                         
+heard or drawn, and the clip art pieces it places                         
+                                                                                             .          
+                                                                                                         
+on the canvas must form a semantically coherent                                       x̂(C[i])          
+scene. To capture these effects, our model should                                      ŷ(C[i])
+condition on the past history of the conversation         The values x̂(C[i]) and ŷ(C[i]) are the predicted
+and use an action representation that is conducive        location for clipart C[i] if it is placed on the can-
+to generating coherent scenes.                            vas, and each quantity q(event) is a logit corre-
+   When considering past history, we make the             sponding to a particular event. The probability of
+Markovian assumption that the current state of the        adding a clip art piece to the scene is calculated
+Drawer’s canvas captures all information from the         using the sigmoid function:
+previous rounds of dialog. Thus, the Drawer need
+                                                                                          1
+only consider the most recent utterance from the              p(i ∈ ids(C)) =
+Teller and the current canvas to decide what to                                 1 + exp −q(i ∈ ids(C))
+draw next. We experimented with incorporating             while all other probabilities are calculated by ap-
+additional context – such as previous messages            plying softmax to each set of mutually-exclusive
+from the Teller or the action sequence by which           outcomes, e.g.:
+the Drawer arrived at its current canvas configu-
+ration – but did not observe any gains in perfor-            p(size(C[i]) = small|i ∈ ids(C)) =
+mance.
+                                                                exp (q(size(C[i]) = small|i ∈ ids(C)))
+   We represent the state of the canvas with a vec-            P
+                                                                  s∈S exp (q(size(C[i]) = s|i ∈ ids(C)))
+tor vcanvas that is the concatenation of feature vec-
+tors for each of the 58 possible clip art types:
+                                                                        
+                                                          where S = small, medium, large .
+                                                             At inference time, the Drawer’s action is cho-
+                                                          sen using greedy decoding. A clip art of type
+ vcanvas (C) = [v0 (C); v1 (C); . . . ; v57 (C)]
+                                                          i is added to the canvas if p(i ∈ ids(C)) >
+ where vi (C) =                                           0.5, in which case it is placed at location
+ (
+   [1; f (C[i]); x(C[i]); y(C[i])] if i ∈ ids(C)          (x̂(C[i]), ŷ(C[i])) with its orientation, size, and
+   0                               otherwise              other attributes set to their most probable values
+                                                          (as determined by the vector ai .)
+                                                             The model is trained using a combination of
+The individual feature vectors vi (C) represent bi-       cross-entropy losses (that maximize the probabil-
+nary and (x, y) features of the clip art piece if it is   ity of the categorical decisions present in the hu-
+present on the canvas, and are zeroed out if a clip       man action) and an L2 loss that compares the loca-
+art of the given type is not present on the canvas.       tions where the human placed each clip art piece
+   The most recent Teller utterance is encoded into       with the model’s estimate.
+a vector vmsg using a bi-directional LSTM. A vec-
+                                                          D    Qualitative examples
+tor representing the Drawer’s action is then com-
+puted using a feed-forward network with a recti-          Figure 8 shows some examples of scenes and
+fied linear unit (ReLU) nonlinearity:                     dialogs from the CoDraw dataset. The behav-
+                                                          ior of our Drawer and Teller models on a few
+                                                          randomly-selected scenes is illustrated in Fig-
+vaction = Wout relu(Wcanvas vcanvas
+                                                          ures 9, 10, and 11.
+                        + Wmsg vmsg + bin ) + bout
+
+
+
+                                                      6509
+      similarity: 0.00       similarity: 0.83           similarity: 1.65             similarity: 2.29           similarity: 4.64       Ground Truth
+
+   D: ready               T: On the right is a       T: Above her in the          T: On the left is a        T: Thanks
+                          large girl sitting with    right top corner is a        large oak tree, hole       D: <stop>
+                          legs out, mad face,        large cloud. Cut off at      facing right. The top
+                          facing left. Her eyes      the top and right side.      of the trunk is at the
+                          are at horizon back        D: got it                    horizon line and a
+                          hand is slightly cut off                                little is cut off on the
+                          D: got it                                               side
+                                                                                  D: is girl occluding
+                                                                                  the tree?
+
+
+
+
+      similarity: 0.00       similarity: 0.82           similarity: 2.39             similarity: 2.23           similarity: 4.93       Ground Truth
+
+   D: ready               T: OK... Cloud on the      T: Big boy facing            T: Medium cloud I          T: Just make cloud
+                          right side, exactrly in    right, smiling, right        think. Boy 2 inch          bigger! GREAT ;)
+                          the middle of the sky,     leg up, soccer ball          from left of image, his    D: <stop>
+                          1/2      from       top    1/2inch from his foot        shoulders touch the
+                          andbottom                  D: where is boy?             skyline
+                          D: small cloud?                                         D: ok
+
+
+
+
+      similarity: 0.00       similarity: 0.46           similarity: 1.09             similarity: 2.45           similarity: 2.88       Ground Truth
+
+   D: start               T: med size bushy          T: small rain cloud on       T: large ocket in          T: tree make smaller
+                          tree on right third cut    right visible on side of     middle facing left         D: <stop>
+                          offmidway to grass         tree                         large cloud on left
+                          D: ok                      D: ok                        D: ok
+
+
+
+
+      similarity: 0.00       similarity: 0.83           similarity: 1.66             similarity: 2.49           similarity: 4.95       Ground Truth
+
+   T: Ok are you ready?   T: There is a snake,       T: Directly above it         T: There's a large tree    T: You got it like
+   D: Yes, ready to go!   large I think. It is       there is a large cloud       right in scene. The        perfectly right
+                          facing left in the         the tip top of it is out     Trunk starts about 1.3     D: Great! Thanks for
+                          bottom left, like an       of scene                     inches from bottom,        the           excellent
+                          inch from left and         D: Okay, done. What          half an inch from          directions.
+                          bottom                     else?                        right. oak tree. hole      T: <stop>
+                          D: Okay. What's                                         facing right
+                          next?                                                   D: What else?
+
+
+
+
+Figure 8: Examples from the Collaborative Drawing (CoDraw) dataset, chosen at random from the test set. The
+images depict the Drawer’s canvas after each round of conversation. From left to right, we show rounds one
+through four, then the last round, followed by the ground truth scene. The corresponding conversations between
+the Teller (T) and Drawer (D) are shown below the images. Note that there is no restriction on which of the two
+participants begins or ends the dialog.
+
+                                                                                6510
+   Rule-Based NN
+
+
+                        similarity: 0.69           similarity: 1.26           similarity: 1.08            similarity: 0.95          similarity: 1.50
+
+
+
+
+  Neural Network
+                                                                                                                                                               Ground Truth
+
+
+
+
+                        similarity: 0.60           similarity: 1.23           similarity: 2.23            similarity: 2.67          similarity: 3.44
+
+                    Script: A large oak        Script: Angry Mike is      Script: Yes. The             Script: Okay. Last        Script: Oh, I thought
+                    tree is on the left,       in front of the lower      soccer ball is in the        thing is a small          I mentioned Jenny,
+                    trunk point just off the   half of the hole, right    center, a little over an     bumblebee toy at the      sorry.      She     is
+                    edge. Hole faces right.    foot touching bottom       inch     below        the    right edge. It touches    surprised,    kicking,
+                    Top of trunk is just       edge. He is kicking.       horizon. A small dog's       Jenny's pigtail. I'll     facing left. Eyebrows
+                    over horizon.                                         hind leg is behind the       check when you are        just below horizon.
+                                                                          ball. Dog faces left.        ready.
+
+
+
+
+   Rule-Based NN
+
+
+                        similarity: 0.69           similarity: 1.05           similarity: 0.92            similarity: 1.29              similarity: 1.03
+
+
+
+
+  Neural Network
+                                                                                                                                                               Ground Truth
+
+
+
+
+                        similarity: 0.52           similarity: 0.89           similarity: 1.57            similarity: 2.53              similarity: 3.58
+
+                    Script: there is a large   Script: There is a         Script: there is a large     Script: in front of the      Script: there is a
+                    helicopter to theright     medium sized pine          cloud in the corner of       tree directly under the      frisbeeon the girls
+                    in the middle of the       tree all the way left      the left top with a little   cloud is a boy               right leg also... now i
+                    sky facingleft with the    with      the     leaves   of the cloud behind          standing      with    a      will look at the picture
+                    tail out of frame          partially out of frame     the top of the tree          surprised look and left
+                                                                                                       hand out is wearing a
+                                                                                                       gray and red hat
+
+
+
+
+    Rule-Based NN
+
+
+                        similarity: 0.49           similarity: 0.42           similarity: 0.37             similarity: 0.77             similarity: 0.62
+
+
+
+
+   Neural Network
+                                                                                                                                                               Ground Truth
+
+
+
+
+                        similarity: 0.62           similarity: 1.67           similarity: 2.29             similarity: 3.18             similarity: 3.95
+
+                    Script: Hi we have         Script: Girl has teeth     Script: Pink pail            Script: Big sun is           Script: That is it. I
+                    big    smiling     kids    at horizon and arms        covers all her center        jammed with 1/4 off          will check.
+                    facing each other. Boy     up with shovel in          foot but heel, non of        right side and 1/3 off
+                    with not teeth is near     center hand, pointing      her leg is hidden. front     the top.
+                    left edge, head above      away from her.             of handle is on left
+                    horizon, arms up high.                                side.
+
+
+
+
+Figure 9: Drawer model behavior where the Teller is simulated by replaying messages associated with three
+randomly-selected scenes from the test set. The images depict the Drawer’s canvas after each round of conversa-
+tion. For each of the three scenes, the behavior of the Rule-Based Nearest-Neighbor Drawer is shown in the upper
+row and the behavior of the Neural Network Drawer is shown in the lower row.
+
+
+                                                                                                 6511
+                                                                 Scene A
+
+
+
+   Scene,   Rule-Based                                                                                              Scene2seq
+   Round    Nearest-Neighbor
+                                                          Imitation learning                           + Auxiliary Loss                             + RL Fine-tuning
+
+   A1       in the top left corner is a medium sun        medium sun on left , 1 2 inch from top       on the right hand side is a medium           medium sun top left
+            very close to the top and left edge           and side                                     bear facing left with a basketball in his
+                                                                                                       left hand
+
+   A2       guy angry arms down facing right like         medium bear on right , facing left , 1       in the middle of the grass is a medium       medium boy on right angry facing
+            his right knees touches the top right         2 ” from bottom , small basketball in        sized boy facing right with a racket in      right holding racket
+            corner of the table                           left hand , racket in left hand              his left hand
+
+   A3       right under it is medium girl , waving        small bear on right side , facing left ,     he is holding a racket in his left hand      medium girl on left facing right sad
+            with a sad face , facing right .              1 2 ” from bottom , small bear on left       and a tennis racket in the middle of the     one arm up holding basketball
+                                                          facing right , armpits on horizon ,          sky
+
+   A4       on the right side of screen , medium          small bear on right facing left , chest at   on the left hand side is a medium girl       medium bear on right facing left wear-
+            bear , chest on horizon , paw almost          horizon , small basketball in left hand      with sad face facing right with a racket     ing rainbow hat basketball racket in
+            touching right side of screen                 , 1 inch from left , 1 2 from bottom         in her right hand .                          right hand
+
+   A5       he also has a rainbow hat , but it ’s         small bear on right facing left , chest at   the bear is facing left . the bear is fac-   <STOP>
+            not snugly on him , it ’s only slightly       horizon , small basketball in left hand ,    ing right . the bear is facing left .
+            touching his head .                           racket in left hand , racket in left hand
+                                                          , racket in left
+
+   A6       sorry there ’s a basketball above the         <STOP>                                       <STOP>
+            boy ’s head near the tree
+
+   A7       she is holding a racket in her left hand
+            .
+
+   A8       <STOP>
+
+
+
+
+                                                                 Scene B
+
+
+
+   Scene,   Rule-Based                                                                                              Scene2seq
+   Round    Nearest-Neighbor
+                                                          Imitation learning                           + Auxiliary Loss                             + RL Fine-tuning
+
+   B1       two finger spaces to right of helicopter      small hot air balloon , top right , 1 2 ”    small hot air balloon on right corner ,      small hot air balloon top right
+            , small hot air balloon . top of balloon      from top , 2 ” from right                    fully visible .
+            level with helicopter propeller
+
+   B2       in front of tree is boy , he is to the left   small girl , running , facing right , sur-   small hot balloon on right corner , half     large bear on left faced right
+            part of tree and is covering the curve        prised , 1 ” from bottom , 1 2 ” from        ” from top .
+            up . he is angry , standing , arms , out      left
+            facing left
+
+   B3       the head of surprised girl is on front        small pine tree behind her , bottom of       on center , a mad mike with hands            medium shocked girl running facing
+            the trunk . she is like running and           trunk at horizon , bottom of trunk at        front facing left .                          right holding hot dog in right hand
+            faces right .                                 horizon , small boy in front of tree ,
+                                                          head touching bottom of tree , stand-
+                                                          ing , smiling , facing right , holding a
+                                                          hot dog in left hand
+
+   B4       large bear on left side . facing right .      he is at the edge , small size , 1 2         on center , a small jenny , surprised        boy on right angry facing left holding
+            arm cut off on left . feet half inch from     ” from bottom , 1 2 ” from bottom ,          , running facing right , shoulders at        kite in right hand hot dog in right hand
+            bottom                                        small kite in left corner , facing right     horizon .
+
+   B5       place a hot dog in her left hand              <STOP>                                       on center , a small hot balloon , half       <STOP>
+                                                                                                       finger from right side .
+
+   B6       right top a kite , small size , tail is off                                                a small kite on right corner , only half
+            screen . below kite dog medium size ,                                                      visible .
+            facing left
+
+   B7       <STOP>                                                                                     <STOP>
+
+
+Figure 10: A comparison of the descriptions generated by each of our Teller models for two randomly-sampled
+scenes from the test set.
+
+
+
+
+                                                                                            6512
+       similarity: 0.77         similarity: 1.55          similarity: 2.90             similarity: 4.32           similarity: 4.32       Ground Truth
+
+    T: large bushy tree on   T: large cloud on         T: large boy on left         T: large girl angry       T: large hot dog on
+    left hole facing right   right                     facing right sad one         facing left holding hot   left facing left
+    D: ok                    D: ok                     hand up wearing blue         dog in left hand          D: ok
+                                                       hat                          D: ok                     T: <stop>
+                                                       D: ok
+
+
+
+
+       similarity: 0.81         similarity: 2.17          similarity: 2.88             similarity: 3.60           similarity: 4.25       Ground Truth
+
+    T: large cloud on        T: large boy on left      T: soccer     ball    in     T: big dog on right       T: girl sitting on right
+    right                    facing right wearing      middle                       facing left               facing right smiling
+    D: ok                    pirate hat                D: ok                        D: ok                     wearing pirate hat
+                             D: ok                                                                            D: ok
+                                                                                                              T: <stop>
+
+
+
+
+       similarity: 0.80         similarity: 1.60          similarity: 2.25             similarity: 3.73           similarity: 3.73       Ground Truth
+
+    T: large cloud on left   T: small bushy tree on    T: large rocket in           T:      girl    sitting   T: large rocket on left
+    D: ok                    right                     middle facing right          surprised facing right    facing right
+                             D: ok                     D: ok                        wearing sunglasses        D: ok
+                                                                                    D: ok                     T: <stop>
+
+
+
+
+       similarity: 0.82         similarity: 1.63          similarity: 2.32             similarity: 3.50           similarity: 4.22       Ground Truth
+
+    T: large cloud on left   T: large bushy tree on    T: large snake on left       T: large boy on left      T:    girl surprised
+    D: ok                    right hole facing right   facing left                  facing left sad holding   kneeling facing left
+                             D: ok                     D: ok                        bat                       holding bat in left
+                                                                                    D: ok                     hand
+                                                                                                              D: ok
+                                                                                                              T: <stop>
+
+
+
+
+Figure 11: Dialogs from our best Teller model (scene2seq with an auxiliary loss and RL fine-tuning) communi-
+cating with our best Drawer model (Neural Network Drawer). The dialogs feature the same scenes as in Figure 8,
+which were sampled at random from the test set. From left to right, we show the first to the fifth rounds of conver-
+sations, followed by the ground truth scene. Our Teller model chose to use exactly five rounds for each of these
+four scenes. The corresponding conversations between Teller (T) and Drawer (D) are shown below the images.
+
+
+                                                                                  6513
+

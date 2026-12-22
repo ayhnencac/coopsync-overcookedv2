@@ -1,0 +1,177 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate]{leftmargin=15pt,itemsep=2pt,topsep=2pt}
+\newcommand{\sect}[1]{\vspace{5pt}\noindent\textbf{\large #1}\par\vspace{1pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\begin{center}
+{\Large\bfseries Interaction-Conditioned Visual Communication\\[2pt]
+for Embodied Multi-Agent Tasks}\\[6pt]
+{Interactive AI 2026 Fall \quad | \quad Course Project Proposal}\\[3pt]
+{Team members: \underline{\hspace{10cm}}}\\[3pt]
+{Evidence updated 5 December 2026}
+\end{center}
+\vspace{-3pt}
+
+\sect{1. Research question and task}
+Can an agent use a partner's current RGB request to re-examine its private visual
+observation and send a small, useful RGB message? We ask whether
+\href{https://arxiv.org/abs/2610.21323}{AdaLoop-style} recurrent vision improves
+the partner's \emph{next physical action and team progress per communicated byte
+and vision pass}. A communication benefit requires a relevant image to beat both
+silence and a shuffled image on scenes held out from training.
+
+Our primary interactive setting is a controlled variant of
+\href{https://arxiv.org/abs/2412.05255}{TeamCraft Build}. The receiver sees its
+live Minecraft RGB and inventory but has no target-structure snapshot. It points
+at a cell where it needs help. The sender has target-structure RGB views and sends
+a bounded JPEG crop; the receiver selects and places a block, then observes the
+changed world before its next request. Minecraft rendering, physics, and reward
+remain official. The sender-only target-view assignment is \emph{our controlled
+observation variant}, kept separate from the released assignment.
+
+\sect{2. Learning method}
+The proposed policy shares one Qwen2.5-VL-3B backbone across agent roles while
+keeping observations private. Its trainable sender components are (i) an RGB
+request conditioner, (ii) AdaLN modulation in the released AdaLoop Variant A
+vision span, and (iii) a spatial head selecting a JPEG reply crop and optionally
+the stopping depth. The message contains pixels, not a simulator-state label or
+text answer. A receiver module must infer the required material from its own
+view and the reply. We compare one and three passes at equal examples and
+optimizer updates. We tested a spatial readout preserving request patch
+coordinates and cross-attending sender patches at each loop's crop decision,
+then trained three sender heads against fixed-receiver action margins. None
+beat the fixed center crop on held-out actions. An uncertainty-based stopping
+gate remains proposed.
+
+The simulator's target configuration supplies training labels and scores but is
+hidden from policies at evaluation. Scene-separated splits, same-scene request
+shuffles, wrong replies, and byte-matched baselines test whether the sender uses
+the partner request rather than camera or material priors.
+
+\sect{3. Environments and evaluation}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}Y Y >{\raggedright\arraybackslash}p{27mm}@{}}
+\toprule
+Environment & Visual interaction and outcome & Evidence available now & AdaLoop status \\
+\midrule
+TeamCraft Build, controlled view & Receiver points with live RGB; sender sends
+goal RGB; receiver places a block. Measure correct placement, build progress,
+JPEG bytes, and vision passes. & Open-class receiver with native textures:
+oracle RGB 12/17, wrong/silent 0/17. Three held-out physical scenes, one
+unseen material: correct RGB 3/3 hits, wrong/silent 0/3 (two train-only
+reference banks, one hybrid). & Trained AdaLoop
+sender plus receiver: 5/17 choices, 5/17 shuffled; no gain. \\
+\addlinespace
+TeamCraft Build, released view & Keep the benchmark's target-camera assignment;
+measure build progress only where private information is verified. & RGB channel
+and actions run. Sender-view target pixels were seen, but the other-view
+restore control was unstable; privacy is unverified. & No trained AdaLoop test
+on this assignment. \\
+\addlinespace
+COMBO TDW-Cook & Cooks exchange workspace RGB while picking, cutting,
+passing, and stacking. Measure recipe progress, handoffs, steps, and bytes. &
+Three-step seed: silent [0,1]/[4,4]; full teammate and duplicate-own RGB
+both [0,0]/[4,4]. & Live crop versus center: 7.43 versus 7.83 KB;
+same actions, [0,0]/[4,4], reward $-108$. \\
+\addlinespace
+COMBO TDW-Game & Players exchange puzzle-bin and board RGB while passing and
+placing pieces. Measure pieces placed, completion, failed passes, steps, and
+bytes. & Four scenes: 0/20 double-wait, 10/20 single-wait states.
+Full teammate and duplicate-own RGB made identical actions; all ended 6/8. &
+Live crop versus center: 2.72 versus 2.68 KB; identical actions and RGB,
+6/8 pieces, reward $-47$. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\newpage
+\textbf{Game opportunity gate.}
+The original route found 0/20 double-wait states across four scenes. On a
+matched seed, teammate RGB and duplicate-own RGB caused identical five-step
+actions; both diverged from silence at step three, yet all ended at 6/8
+pieces. Live AdaLoop and center-crop routes also made identical five-step
+actions on pixel-identical frames. Teammate RGB content and model-selected
+regions were unnecessary for that action change.
+
+The Game planner sees simulator puzzle-piece mappings and reachable bins;
+Cook sees both players' objects and recipes. Thus current planner actions
+cannot serve as RGB-only policy labels, and paired runs cannot show private
+image necessity. Valid COMBO tests must hide opponent-private structured
+state and compare relevant, shuffled, and silent RGB under one action policy.
+
+\sect{4. Baselines and present results}
+Sender baselines are silence, fixed-center crop, full-frame JPEG when it fits
+the same byte cap, single-pass learned crop, and three-pass learned crop. We
+also evaluate wrong crops, shuffled requests, visual pointers, and texture
+swatches. The primary metrics are receiver action accuracy and closed-loop team
+reward; crop-center coverage is a diagnostic only.
+
+Our first official Qwen AdaLoop training comparison used 60 updates on 32
+decisions and a frozen five-scene test. Of 17 test decisions, fixed-center crop
+covered the target on \textbf{12/17}; the one-pass trained sender reached
+\textbf{11/17}; and the three-pass sender's prespecified final readout reached
+\textbf{12/17}. Shuffling requests left the latter at \textbf{12/17}. A
+paired-request training control reached \textbf{15/17}, but still
+\textbf{14/17} with shuffled requests; a contrastive request-ranking loss
+reached \textbf{11/17}. The paired control's 15 hits split into 9/11
+seen-material and 6/6 unseen-material decisions; shuffling retained 8/11 and
+6/6. These small localization results do \emph{not} demonstrate useful
+communication or improved team reward.
+
+Frozen Qwen 3B and 7B struggled to identify material from oracle crops.
+Six of 17 test decisions use material classes absent from training, so we
+added environment-native block textures to an open-class reference receiver.
+
+The spatial request readout's crop hit 12/17 versus pooled 15/17; shuffling
+raised its hit score to 14/17. A one-pass spatial model hit 16/17 but stayed
+16/17 shuffled. We then trained three receiver-margin variants for the same
+60 updates. Pooled, spatial, and spatial-plus-pairwise final crops yielded
+4/17, 5/17, and 3/17 correct receiver material choices; shuffles gave
+5/17, 3/17, and 4/17. Spatial reward training changed receiver predictions
+on 9/17 shuffles, but did not beat fixed center's 5/17.
+
+A fixed train-only receiver gave 8/11 oracle choices on seen labels and 0/6
+on unseen labels. With native textures for missing classes, it gave 12/17
+oracle choices versus 0/17 for wrong RGB and silence. Across three held-out
+physical scenes, including one unseen material, correct RGB produced 3/3
+placements and wrong/silent RGB each 0/3. Target reply crops were identical
+within each reset trio, but request crops varied by 24--46/25,600 pixels.
+Action coordinates used task annotations; the fixed receiver chose material.
+On the unseen bookshelf scene, an actual trained spatial-sender JPEG led to
+an oak-log placement and zero hit, versus one hit with oracle RGB.
+
+Using actual trained JPEG crops with the open-class receiver, pooled
+three-pass gave 5/17 correct material choices (5/17 shuffled), spatial
+three-pass 3/17 (8/17 shuffled), and spatial one-pass 5/17 (5/17 shuffled).
+Center cropping gave 5/17 and oracle RGB 12/17. These are offline material
+choices, not physical placements or team reward.
+
+\sect{5. Next experiments and resources}
+\begin{enumerate}
+\item Audit new COMBO trajectories for decisions where teammate-private RGB
+can change the correct next action. Compare silent, relevant, and shuffled RGB
+from matched starting states. If no such state is found, report that limitation.
+\item Audit visual alignment and receiver margins by scene; add training
+scenes only where request and target evidence are reliably visible. Keep the
+frozen five-scene test untouched during model revision.
+\item Promote a sender to multi-step physical rollouts only if it beats
+center, shuffled requests, and silence on held-out receiver actions; compare
+passes, stopping, bytes, and GPU time. Otherwise report the sender failure.
+\end{enumerate}
+One H100 at a time suffices for short adapter runs. A two-step training smoke
+check already produced finite loss, nonzero AdaLN gradients, a 47 MB checkpoint,
+and 12.3 GiB peak allocated GPU memory. Remote datasets, weights, caches, and
+outputs stay on a verified Ceph mount; jobs check its free space and node
+ephemeral storage before running.
+
+\sect{Expected contribution}
+A reproducible non-text interaction protocol, bandwidth-matched controls, and
+an honest test of whether request-conditioned visual recurrence changes what
+a partner can \emph{do}, rather than merely which image region a model selects.
+\end{document}

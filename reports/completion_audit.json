@@ -1,0 +1,45 @@
+{
+  "goal_scope": "Topic feasibility validation and English proposal draft; completed with genuine bounded inference",
+  "requirements": {
+    "literature": "8 primary papers: methods/experiments, page locators, comparison table and overlap limitations",
+    "pilot_audit": "Observation isolation, balanced labels, unique connectivity pairs, same-content channels, strict scoring and invalid extraction policy",
+    "cpu_checks": "24 scenes / 288 queries; 9 tests passed; CPU sensitivity explicitly not model performance",
+    "model_experiment": "6-scene core pilot plus two post-pilot diagnostics, 57 actual calls; no 24-scene expansion",
+    "authorization": "User explicitly authorized new single-GPU allocation after original read-only review",
+    "resources": "3 sequential completed one-H100 jobs, 275 seconds total; 0 training and paid API calls",
+    "storage": "Actual Ceph mount/write/capacity verified on compute nodes; persistent caches and disk monitors; raw payloads remain remote",
+    "recommendation": "Adjust and continue; calibrate receiver/perception before scaling; no modality superiority claim",
+    "proposal": "2-page English PDF, editable LaTeX, team blank, eight citations; both rendered pages visually checked",
+    "reproducibility": "Source/model manifests and dependency freeze retained remotely; runnable scripts and aggregate reports locally"
+  },
+  "file_sha256": {
+    "proposal/proposal.tex": "9b5ff83ff4aa963b74cde7ec668041803d3d13850ff9f99f842765b58d51852c",
+    "proposal/proposal.pdf": "a5a61b9fdb363bcb2594f6250098db81f8c685f2e3e957e62c02e95202bb78dd",
+    "research/SURVEY.md": "49ce48e0194f546e63e67a9bdb93a88fbd639d55b9f8847237d57a4f6a7f405f",
+    "reports/RESULTS.md": "fa7db08e38e9f4a17db661c7355c15859946f3c4666dc99f78262ccc53e67dab",
+    "reports/RESOURCE_CHECK.md": "6eba60deed38343369e71638a6161d5d7783872242ff12ec9abcad1ccf30e363",
+    "reports/EXECUTION_STATUS.md": "280f34ca9680e667ff6ccdd25bf42bfb19f57733c32976fc537ae52a1ab51d26",
+    "reports/test_results.txt": "e6061a21b4d170c63c0acd0a0e0857324c705bccf88acf761b1c0e8c34d39265",
+    "reports/cpu_diagnostics.json": "9033de27f3f34289f862cd6b1c994c60193370aa19705879fe419491c7277063",
+    "reports/model_smoke_summary.json": "2a37bedb8503887eec86696cb2f881e263d8df07985bbc33e2e384ca9c0c10d6",
+    "reports/model_controls_summary.json": "cc3083ea929454575db42098d1b4bc74070eaffbe1e69ecb86a0155149038d36",
+    "reports/model_reasoning_summary.json": "c1ff138b36f7c3d27c06721978c7cb331f3bf2add507baa7c11607af47f5b06b",
+    "reports/gpu_accounting.txt": "34f620b77cccbb884953dfde4b99b561134083538d4cb9501380a57354a767ad",
+    "README.md": "9ac15b046f4502838a3b9a35fb34e6f789b191d387c507b15fbeae257a1f1bc3",
+    "pilot.py": "c62acb2624e30b6881ce2ccfc050635d93e0e2139cae13c1efb535ba2fd8659b",
+    "channels.py": "ce6dd185fd7b4ab2494aca95df8b2c248876266ba7b16a3cbaf0a70624f8ebff",
+    "harness.py": "ba78bd665a9623cba6cff4cacd76d7d08a5ea364c4dedbd3cff602ddcd09ca1b",
+    "analyze.py": "f70f29e7ca5e0a1296ffca3e67f341afa9aad161a4beb04de9e6ae6e7ca9fe43",
+    "diagnostics.py": "54150d68f7ac73b5b44876a93a855d5761a1e1bdb160a1bbedb52afc442a1c83",
+    "local_inference.py": "bd99d37f65dccc71c32e6ac7c4800311356838dac029ca86ca77c7ba79243884",
+    "controls.py": "15ade8fad0c46462fab51d4ccd4000689d00a78a441ef77da9fea0b8af53678e",
+    "reasoning_diagnostic.py": "b70a5ce5fd7b3f5f91b14e7efe3b8b90ce43f6fecaa054c1a904d52177ba5cce",
+    "summarize_run.py": "5cd26f562a1b476b592bd697f07ed3ec04570aa6fbd0d27fda6b65f4e09f0db6",
+    "tests/test_harness.py": "2c489b80dc339d4753868215453aecfc20ecf2dded2b892bd5c80c12439df432"
+  },
+  "remaining_course_project_work": [
+    "Calibrate a stronger model or simpler task, then freeze protocol before fresh-seed evaluation",
+    "Populate team details and confirm final-course deadline; perform full study later"
+  ],
+  "current_delivery_complete": true
+}

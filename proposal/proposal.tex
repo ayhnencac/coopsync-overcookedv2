@@ -1,0 +1,156 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,tabularx,enumitem,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=14pt,itemsep=1pt,topsep=2pt}
+\newcommand{\sect}[1]{\vspace{5pt}\noindent\textbf{\large #1}\par\vspace{1pt}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Spatial Information Transfer between Multimodal Agents:\\[3pt]
+Separating Perception Errors from Message Representation}\\[6pt]
+{Interactive AI 2026 Fall \quad | \quad Project Proposal Draft}\\[3pt]
+{Team members / emails: \underline{\hspace{10cm}}}
+\end{center}
+\vspace{-4pt}
+
+\sect{1. Motivation and research questions}
+Multimodal agents often communicate observations to partners that cannot access the
+original image. A wrong downstream answer can arise because the sender misperceived
+the scene, omitted information, or used a representation the receiver could not
+interpret. Comparing unconstrained text and images mixes these effects. We propose
+a small, reproducible empirical study of \emph{frozen pretrained vision-language
+models (VLMs)}, focusing on how the same sender-reported spatial information is
+interpreted as structured text, templated prose, or a diagram.
+
+\textbf{RQ1:} Holding sender-reported content fixed, how does message representation
+affect spatial-query accuracy? \textbf{RQ2:} How much error originates in visual
+extraction versus receiver interpretation, and does this vary by relation type?
+\textbf{RQ3:} Which representations provide useful accuracy--inference-cost trade-offs?
+We do not assume images outperform text. A null difference, or a text advantage,
+is a valid outcome. The intended contribution is a diagnostic harness and controlled
+analysis, not a new communication-learning algorithm or a general multi-agent benchmark.
+
+\sect{2. Background and relationship to prior work}
+CoDraw studies language-mediated scene reconstruction and warns that co-adapted
+agents can exploit private codes~\cite{codraw}. Learned sketch channels and graphical
+conventions already exist~\cite{draw,conventions}; Iconary and Sketchtopia extend
+goal-driven communication through icons, sketches and feedback~\cite{iconary,sketch}.
+COMMA evaluates agents with asymmetric information using language communication,
+task success and interaction costs~\cite{comma}.
+
+The closest representation precedents are \emph{Talk like a Graph}, which compares
+text encodings~\cite{talk}, and GITA, which combines graph visualizations and text
+for VLM reasoning~\cite{gita}. Consequently, ``text versus image graph reasoning''
+alone is not our novelty claim. Our scoped extension inserts an \emph{imperfect
+visual sender} and reuses its extracted graph across multiple encoders, allowing
+perception fidelity and receiver behavior to be measured separately.
+
+\sect{3. Problem formulation and methods}
+Let $G$ be a labelled spatial graph and $I=R(G)$ its rendered observation.
+Sender $A$ sees only $I$ and produces a graph $\hat G=A(I)$. Receiver $B$ has
+private questions $Q$ unavailable to $A$, and predicts answers from a message:
+\[
+ m_c=E_c(\hat G),\qquad \hat y_c=B(m_c,Q),\qquad y=f(G,Q).
+\]
+$R$, $E_c$ and $f$ are deterministic CPU programs; $A$ and $B$ are separate contexts
+of a frozen VLM and may share one inference service. The pretrained neural model
+is the project's machine-learning component. No model training is planned.
+
+\textbf{Task.} Generate 4-, 8- and 12-node scenes on a labelled $4\times4$ grid.
+Edges join adjacent cells without crossings. Each scene has 12 Boolean queries:
+strict left-of, strict above, and direct undirected connectivity, balanced by truth
+value within each relation. Node identifiers simplify correspondence deliberately.
+The initial task is a one-message cooperative information-transfer game, not
+long-horizon planning or a human study.
+
+\textbf{Channels.} A valid $\hat G$ is serialized into canonical JSON, lossless
+templated prose, and a fixed-style diagram with coordinate axes. These three
+conditions preserve the same node coordinates and edges. An additional sender
+produces free-form prose directly from $I$ as an end-to-end baseline; its information
+content need not match $\hat G$. Schema-invalid extraction counts as a failure for
+all matched channels and is never corrected using hidden ground truth.
+
+\newpage
+\sect{4. Evaluation plan}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Condition & Purpose \\
+\midrule
+JSON / templated prose / diagram & Paired comparison of representations of the same $\hat G$. \\
+Free-form sender prose & End-to-end baseline; separates content selection from encoding. \\
+Direct original image to receiver & Visual-access reference; not a guaranteed upper bound. \\
+Oracle graph / no-message controls & Diagnostics for decoding and question-pattern priors. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Measures.} Report per-scene and per-relation answer accuracy; extraction
+coordinate recall and edge precision/recall/F1; invalid-output rate; and receiver
+agreement with answers implied by $\hat G$. The last measure is conditional on
+the queried nodes being present, with coverage reported. Receiver errors may
+accidentally correct sender errors, so these measures are not an additive causal
+decomposition. Track latency and available text/image token usage. Unknown usage
+is recorded as unknown. Charge sender cost to every deployment condition even
+when extraction is cached to reduce experimental cost; do not equate one image
+with one text token.
+
+\textbf{Pilot and analysis.} Start with six paired scenes (two per size): at most
+42 model calls for two senders and five receiver conditions per scene. Expand to
+24 scenes (at most 168 calls) only if runtime permits and the pilot exposes
+interpretable headroom. The primary contrast is diagram minus JSON accuracy.
+Bootstrap paired \emph{scenes}, not individual correlated questions, and treat
+six-scene intervals as exploratory. Freeze prompts before any fresh-seed evaluation.
+Potential follow-ups are controlled edge omissions and one feedback turn, only
+after the initial comparison is informative and within an approved budget.
+
+\textbf{Decision gates.} If direct-image reasoning is unreliable, revise readability
+or model choice before attributing errors to communication. If all conditions
+saturate, test a limited information budget or revise the task instead of scaling
+uninformative runs. A single-model pilot supports only model-specific conclusions.
+
+\sect{5. Feasibility, resources, risks and expected outcomes}
+\textbf{Current evidence.} Three six-scene developmental runs with frozen
+Qwen2.5-VL-3B-Instruct used 57 calls and 275 single-H100 allocation-seconds.
+In the main pilot, direct-image accuracy was 38/72 (52.8\%) and free prose 41/72
+(56.9\%); five of six structured extractions violated the schema. Matched-channel
+scores thus cannot establish a representation advantage. Post-pilot controls
+scored 61.1\% with oracle JSON and 52.8\% without a message. A rationale-first
+prompt variant did not resolve the weakness (55.6\% direct image). We therefore
+\emph{adjust before scaling}: calibrate receiver competence, readability and
+extraction validity, then freeze settings and use fresh scenes. These results
+are feasibility diagnostics, not held-out comparisons or claims about frontier VLMs.
+
+\textbf{Resource plan.} Use frozen inference only: no training or paid APIs.
+An authorized one-GPU Slurm allocation uses verified Ceph storage for weights,
+outputs and caches, with compute-node capacity checks and disk monitoring.
+Preserve other jobs. Enforce at most one GPU concurrently and one cumulative
+GPU-hour including setup; further runs require useful diagnostic headroom.
+The CPU harness and deterministic checks run independently of GPU access.
+
+\textbf{Risks and ethics.} Synthetic grid results may not transfer to natural images.
+Layout, naming, tokenization and parsing can bias channel comparisons; report
+these choices and failures. The study uses generated scenes, no personal data or
+human participants. Hidden evaluator files remain outside agent contexts.
+
+\textbf{Deliverables and milestones.} Before the December 13 proposal deadline:
+refine the protocol using these pilot findings and finalize the proposal. Subsequently: freeze settings, evaluate fresh scenes, analyze
+failures and write the report; the final-course deadline remains to be confirmed.
+Deliver code, task seeds, prompts, raw response/cost logs, analysis and a small
+communication demo. Member roles will be assigned after team formation.
+
+\vspace{2pt}
+{\footnotesize
+\begin{thebibliography}{8}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{codraw} J.-H. Kim et al. \href{https://aclanthology.org/P19-1651/}{CoDraw: Collaborative Drawing as a Testbed for Grounded Goal-driven Communication}. ACL, 2019.
+\bibitem{draw} D. Mihai and J. Hare. \href{https://arxiv.org/abs/2106.02067}{Learning to Draw: Emergent Communication through Sketching}. NeurIPS, 2021.
+\bibitem{conventions} S. Qiu et al. \href{https://arxiv.org/abs/2111.14210v4}{Emergent Graphical Conventions in a Visual Communication Game}. arXiv:2111.14210, v4, 2023.
+\bibitem{iconary} C. Clark et al. \href{https://aclanthology.org/2021.emnlp-main.141/}{Iconary: A Pictionary-Based Game for Testing Multimodal Communication with Drawings and Text}. EMNLP, 2021.
+\bibitem{sketch} M. H. Khan and R. K. Sarvadevabhatla. \href{https://sketchtopia25.github.io/}{Sketchtopia: A Dataset and Foundational Agents for Benchmarking Asynchronous Multimodal Communication with Iconic Feedback}. CVPR, 2025.
+\bibitem{comma} T. Ossowski et al. \href{https://arxiv.org/abs/2410.07553v3}{COMMA: A Communicative Multimodal Multi-Agent Benchmark}. TMLR, 2025.
+\bibitem{talk} B. Fatemi, J. Halcrow and B. Perozzi. \href{https://arxiv.org/abs/2310.04560}{Talk like a Graph: Encoding Graphs for Large Language Models}. ICLR, 2024.
+\bibitem{gita} Y. Wei et al. \href{https://arxiv.org/abs/2402.02130}{GITA: Graph to Visual and Textual Integration for Vision-Language Graph Reasoning}. NeurIPS, 2024.
+\end{thebibliography}}
+\end{document}

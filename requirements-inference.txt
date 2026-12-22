@@ -1,0 +1,8 @@
+# Install only in a verified persistent GPU environment with compatible Torch.
+# Observed runtime: torch 2.8.0+cu128, torchvision 0.23.0+cu128, Python 3.12.
+-r requirements.txt
+transformers==4.57.1
+accelerate==1.16.0
+huggingface-hub==0.36.2
+tokenizers==0.22.2
+safetensors==0.8.0

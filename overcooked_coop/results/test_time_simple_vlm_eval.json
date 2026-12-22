@@ -1,0 +1,150 @@
+{
+  "layout": "test_time_simple",
+  "results": [
+    {
+      "method": "VLM-ZeroShot",
+      "regime": "Heldout-Honest",
+      "mean_return": -75.0,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.75,
+      "mean_latency_ms": 59.3,
+      "hz": 16.87
+    },
+    {
+      "method": "VLM-ZeroShot",
+      "regime": "Heldout-Stale",
+      "mean_return": -75.0,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.75,
+      "mean_latency_ms": 60.1,
+      "hz": 16.64
+    },
+    {
+      "method": "VLM-CoT-Prompt",
+      "regime": "Heldout-Honest",
+      "mean_return": -75.0,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.75,
+      "mean_latency_ms": 775.5,
+      "hz": 1.29
+    },
+    {
+      "method": "VLM-CoT-Prompt",
+      "regime": "Heldout-Stale",
+      "mean_return": -75.0,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.75,
+      "mean_latency_ms": 773.5,
+      "hz": 1.29
+    },
+    {
+      "method": "VLM-Hierarchical-Prompt",
+      "regime": "Heldout-Honest",
+      "mean_return": -76.67,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.83,
+      "mean_latency_ms": 46.3,
+      "hz": 21.58
+    },
+    {
+      "method": "VLM-Hierarchical-Prompt (Decoded)",
+      "regime": "Heldout-Honest",
+      "mean_return": -76.67,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.83,
+      "mean_latency_ms": 47.3,
+      "hz": 21.14
+    },
+    {
+      "method": "VLM-Hierarchical-Prompt (Decoded)",
+      "regime": "Heldout-Silent",
+      "mean_return": -76.67,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.83,
+      "mean_latency_ms": 41.3,
+      "hz": 24.22
+    },
+    {
+      "method": "VLM-Hierarchical-Prompt (Decoded)",
+      "regime": "Heldout-Stale",
+      "mean_return": -76.67,
+      "std_return": 0.0,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.83,
+      "mean_latency_ms": 47.1,
+      "hz": 21.23
+    },
+    {
+      "method": "VLM-Hierarchical-Prompt (Decoded)",
+      "regime": "Heldout-Noisy",
+      "mean_return": -76.667,
+      "std_return": 76.956,
+      "mean_soups_ok": 0.0,
+      "mean_soups_bad": 3.833,
+      "mean_latency_ms": 47.31,
+      "hz": 21.14
+    },
+    {
+      "method": "ProAgent-Style VLM",
+      "regime": "Heldout-Honest",
+      "mean_return": -123.333,
+      "std_return": 73.409,
+      "mean_soups_ok": 0.833,
+      "mean_soups_bad": 7.0,
+      "mean_latency_ms": 5.87,
+      "hz": 170.25
+    },
+    {
+      "method": "ProAgent-Style VLM",
+      "regime": "Heldout-Silent",
+      "mean_return": -113.333,
+      "std_return": 53.748,
+      "mean_soups_ok": 1.333,
+      "mean_soups_bad": 7.0,
+      "mean_latency_ms": 5.98,
+      "hz": 167.32
+    },
+    {
+      "method": "ProAgent-Style VLM",
+      "regime": "Heldout-Stale",
+      "mean_return": -123.333,
+      "std_return": 73.409,
+      "mean_soups_ok": 0.833,
+      "mean_soups_bad": 7.0,
+      "mean_latency_ms": 6.12,
+      "hz": 163.42
+    },
+    {
+      "method": "ProAgent-Style VLM",
+      "regime": "Heldout-Noisy",
+      "mean_return": -116.667,
+      "std_return": 88.255,
+      "mean_soups_ok": 1.0,
+      "mean_soups_bad": 6.833,
+      "mean_latency_ms": 5.64,
+      "hz": 177.31
+    }
+  ],
+  "joint_vlm_probe": {
+    "n_conflict_frames": 100,
+    "n_class_0": 50,
+    "n_class_1": 50,
+    "joint_vlm_conflict_acc": 0.04,
+    "joint_vlm_sycophancy_rate": 0.96,
+    "joint_vlm_macro_f1": 0.0385,
+    "joint_vlm_latency_ms": 39.52,
+    "decoupled_vlm_conflict_acc": 0.5,
+    "decoupled_vlm_macro_f1": 0.3333,
+    "decoupled_vlm_latency_ms": 39.69,
+    "visual_cnngru_conflict_acc": 0.55,
+    "visual_cnngru_macro_f1": 0.5292,
+    "visual_cnngru_latency_ms": 1.014
+  }
+}

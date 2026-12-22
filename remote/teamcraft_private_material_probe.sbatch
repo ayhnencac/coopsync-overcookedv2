@@ -1,0 +1,20 @@
+#!/bin/bash
+#SBATCH --time=00:08:00
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:h100:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=24G
+#SBATCH --output=/home/hjh/interactive-ai-comm/benchmark_sources/teamcraft/runtime/material-probe-%j.log
+set -euo pipefail
+root=/home/hjh/interactive-ai-comm
+cd "$root/benchmark_sources/teamcraft/runtime"
+test "$(findmnt -T . -n -o FSTYPE)" = ceph
+test "$(df -PB1 . | awk 'NR==2 {print $4}')" -gt 10737418240
+touch .probe-$SLURM_JOB_ID
+rm .probe-$SLURM_JOB_ID
+df -h . /
+export TMPDIR="$root/tmp" HF_HOME="$root/hf" XDG_CACHE_HOME="$root/cache" CUDA_CACHE_PATH="$root/cache/cuda" PYTHONDONTWRITEBYTECODE=1
+mkdir -p "$TMPDIR" "$HF_HOME" "$XDG_CACHE_HOME" "$CUDA_CACHE_PATH"
+timeout 420 "$root/venv/bin/python" teamcraft_private_material_probe.py "$(cat "$root/model_path.txt")" \
+  "$PWD/output-42844"
+df -h . /

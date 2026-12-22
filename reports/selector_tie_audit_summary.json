@@ -1,0 +1,350 @@
+{
+  "job": 41108,
+  "summary": [
+    {
+      "split": "original",
+      "budget": 1,
+      "n": 200,
+      "means": {
+        "learned": 0.14375,
+        "greedy_original": 0.19125,
+        "greedy_random_ties": 0.1988125,
+        "greedy_completion_ties": 0.2325,
+        "exact": 0.26375
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": -0.0475,
+          "scene_bootstrap_95": [
+            -0.0625,
+            -0.035
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": -0.05506249999999999,
+          "scene_bootstrap_95": [
+            -0.0664375,
+            -0.04475
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.08875,
+          "scene_bootstrap_95": [
+            -0.10625,
+            -0.0725
+          ]
+        },
+        "exact": {
+          "mean": -0.12,
+          "scene_bootstrap_95": [
+            -0.13625,
+            -0.10125
+          ]
+        }
+      }
+    },
+    {
+      "split": "original",
+      "budget": 2,
+      "n": 200,
+      "means": {
+        "learned": 0.36875,
+        "greedy_original": 0.35,
+        "greedy_random_ties": 0.35600000000000004,
+        "greedy_completion_ties": 0.39,
+        "exact": 0.3975
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.01875,
+          "scene_bootstrap_95": [
+            0.00375,
+            0.0325
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.012750000000000001,
+          "scene_bootstrap_95": [
+            0.0022500000000000007,
+            0.022937500000000003
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.02125,
+          "scene_bootstrap_95": [
+            -0.03375,
+            -0.01
+          ]
+        },
+        "exact": {
+          "mean": -0.02875,
+          "scene_bootstrap_95": [
+            -0.04,
+            -0.01875
+          ]
+        }
+      }
+    },
+    {
+      "split": "original",
+      "budget": 4,
+      "n": 200,
+      "means": {
+        "learned": 0.80125,
+        "greedy_original": 0.76125,
+        "greedy_random_ties": 0.7615000000000001,
+        "greedy_completion_ties": 0.81375,
+        "exact": 0.81375
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.04,
+          "scene_bootstrap_95": [
+            0.025,
+            0.05458333333333333
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.03975,
+          "scene_bootstrap_95": [
+            0.028562499999999998,
+            0.051083333333333335
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.0125,
+          "scene_bootstrap_95": [
+            -0.01958333333333333,
+            -0.006666666666666666
+          ]
+        },
+        "exact": {
+          "mean": -0.0125,
+          "scene_bootstrap_95": [
+            -0.01958333333333333,
+            -0.006666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "split": "original",
+      "budget": 8,
+      "n": 200,
+      "means": {
+        "learned": 1.0,
+        "greedy_original": 1.0,
+        "greedy_random_ties": 1.0,
+        "greedy_completion_ties": 1.0,
+        "exact": 1.0
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "exact": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "budget": 1,
+      "n": 200,
+      "means": {
+        "learned": 0.15625,
+        "greedy_original": 0.20125,
+        "greedy_random_ties": 0.21475000000000002,
+        "greedy_completion_ties": 0.2525,
+        "exact": 0.27125
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": -0.045,
+          "scene_bootstrap_95": [
+            -0.05875,
+            -0.0325
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": -0.058499999999999996,
+          "scene_bootstrap_95": [
+            -0.0693125,
+            -0.048187499999999994
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.09625,
+          "scene_bootstrap_95": [
+            -0.1125,
+            -0.08
+          ]
+        },
+        "exact": {
+          "mean": -0.115,
+          "scene_bootstrap_95": [
+            -0.13125,
+            -0.0975
+          ]
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "budget": 2,
+      "n": 200,
+      "means": {
+        "learned": 0.36125,
+        "greedy_original": 0.345,
+        "greedy_random_ties": 0.35275,
+        "greedy_completion_ties": 0.37,
+        "exact": 0.37375
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.01625,
+          "scene_bootstrap_95": [
+            0.00625,
+            0.0275
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.0085,
+          "scene_bootstrap_95": [
+            0.0006874999999999992,
+            0.016812499999999998
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.00875,
+          "scene_bootstrap_95": [
+            -0.0175,
+            0.0
+          ]
+        },
+        "exact": {
+          "mean": -0.0125,
+          "scene_bootstrap_95": [
+            -0.02125,
+            -0.005
+          ]
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "budget": 4,
+      "n": 200,
+      "means": {
+        "learned": 0.77,
+        "greedy_original": 0.7175,
+        "greedy_random_ties": 0.7197499999999999,
+        "greedy_completion_ties": 0.78375,
+        "exact": 0.78375
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.0525,
+          "scene_bootstrap_95": [
+            0.03791666666666667,
+            0.0675
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.05025,
+          "scene_bootstrap_95": [
+            0.04029166666666667,
+            0.0609375
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": -0.01375,
+          "scene_bootstrap_95": [
+            -0.02083333333333333,
+            -0.007916666666666666
+          ]
+        },
+        "exact": {
+          "mean": -0.01375,
+          "scene_bootstrap_95": [
+            -0.02083333333333333,
+            -0.007916666666666666
+          ]
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "budget": 8,
+      "n": 200,
+      "means": {
+        "learned": 1.0,
+        "greedy_original": 1.0,
+        "greedy_random_ties": 1.0,
+        "greedy_completion_ties": 1.0,
+        "exact": 1.0
+      },
+      "paired_learned_minus": {
+        "greedy_original": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "greedy_random_ties": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "greedy_completion_ties": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "exact": {
+          "mean": 0.0,
+          "scene_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "seed": 20261220,
+    "count": 200,
+    "duplicate_rejections": 4,
+    "filter": "Scene hash only; no outcome-based rejection",
+    "prior_unique_scenes": 2406
+  },
+  "metric": "symbolic answerability, not VLM accuracy",
+  "note": "Original test is now developmental; fresh seed fixed before this audit. Three training seeds averaged within each scene."
+}

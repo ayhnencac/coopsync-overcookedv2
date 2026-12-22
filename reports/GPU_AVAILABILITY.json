@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-03T10:01:25.119038+08:00",
+  "llm_entry": "llm-head",
+  "slurm_unallocated_gpus": {
+    "llm-node03": {
+      "type": "H100",
+      "total": 8,
+      "allocated": 7
+    },
+    "llm-node05": {
+      "type": "H100",
+      "total": 8,
+      "allocated": 7
+    }
+  },
+  "caveat": "Scheduler snapshot only; physical idleness and allocation eligibility not fully verified; no GPUs reserved.",
+  "yw": "TLS unknown certificate authority with both discovered configurations",
+  "sz_prod": "Unauthorized with Nov23 configuration",
+  "sz_legacy": "API request timeouts/EOF; stopped only local read-only query clients",
+  "mutations": "No remote jobs, Pods, requests, limits or storage modified."
+}

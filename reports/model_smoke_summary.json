@@ -1,0 +1,223 @@
+{
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "run_status": "completed",
+  "means": {
+    "free_prose": {
+      "evaluated_scenes": 6,
+      "mean_accuracy": 0.5694444444444444,
+      "not_run_scenes": 0
+    },
+    "json": {
+      "evaluated_scenes": 6,
+      "mean_accuracy": 0.09722222222222222,
+      "not_run_scenes": 0
+    },
+    "matched_prose": {
+      "evaluated_scenes": 6,
+      "mean_accuracy": 0.08333333333333333,
+      "not_run_scenes": 0
+    },
+    "diagram": {
+      "evaluated_scenes": 6,
+      "mean_accuracy": 0.06944444444444445,
+      "not_run_scenes": 0
+    },
+    "direct_image": {
+      "evaluated_scenes": 6,
+      "mean_accuracy": 0.5277777777777778,
+      "not_run_scenes": 0
+    }
+  },
+  "diagram_minus_json": {
+    "mean_difference": -0.02777777777777778,
+    "bootstrap_95_percentile": [
+      -0.08333333333333333,
+      0.0
+    ],
+    "unit": "scene",
+    "n_scenes": 6,
+    "exploratory_only": true
+  },
+  "run": {
+    "mode": "real_local_transformers_inference",
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "max_calls": 42,
+    "max_seconds": 2200,
+    "max_output_tokens": 1024,
+    "temperature": 0,
+    "created_unix": 1796264406.7466733,
+    "status": "completed",
+    "torch_version": "2.8.0+cu128",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "slurm_job_id": "40640",
+    "actual_calls": 27,
+    "scenes": 6,
+    "elapsed_seconds": 100.1502475598827
+  },
+  "by_condition": {
+    "free_prose": {
+      "valid_receiver_mean_accuracy": 0.5694444444444444,
+      "statuses": {
+        "ok": 6
+      },
+      "by_relation": {
+        "above": 0.4583333333333333,
+        "left_of": 0.5833333333333334,
+        "connected": 0.6666666666666666
+      },
+      "by_scene": {
+        "n04_00": 0.4166666666666667,
+        "n08_00": 0.25,
+        "n12_00": 0.5833333333333334,
+        "n04_01": 0.8333333333333334,
+        "n08_01": 0.6666666666666666,
+        "n12_01": 0.6666666666666666
+      },
+      "mean_agreement_with_extracted_graph": null,
+      "supported_queries": 0,
+      "deployment_cost_totals": {
+        "prompt_tokens": 7188,
+        "completion_tokens": 1754,
+        "image_tokens": 3174,
+        "latency_seconds": 34.22871515341103
+      },
+      "complete_cost_scenes": 6
+    },
+    "json": {
+      "valid_receiver_mean_accuracy": 0.5833333333333334,
+      "statuses": {
+        "ok": 1,
+        "invalid_sender_structure": 5
+      },
+      "by_relation": {
+        "above": 0.041666666666666664,
+        "left_of": 0.125,
+        "connected": 0.125
+      },
+      "by_scene": {
+        "n04_00": 0.5833333333333334,
+        "n08_00": 0.0,
+        "n12_00": 0.0,
+        "n04_01": 0.0,
+        "n08_01": 0.0,
+        "n12_01": 0.0
+      },
+      "mean_agreement_with_extracted_graph": 0.5833333333333334,
+      "supported_queries": 12,
+      "deployment_cost_totals": {
+        "prompt_tokens": 4320,
+        "completion_tokens": 1041,
+        "image_tokens": 3174,
+        "latency_seconds": 19.28438760805875
+      },
+      "complete_cost_scenes": 6
+    },
+    "matched_prose": {
+      "valid_receiver_mean_accuracy": 0.5,
+      "statuses": {
+        "ok": 1,
+        "invalid_sender_structure": 5
+      },
+      "by_relation": {
+        "above": 0.041666666666666664,
+        "left_of": 0.125,
+        "connected": 0.08333333333333333
+      },
+      "by_scene": {
+        "n04_00": 0.5,
+        "n08_00": 0.0,
+        "n12_00": 0.0,
+        "n04_01": 0.0,
+        "n08_01": 0.0,
+        "n12_01": 0.0
+      },
+      "mean_agreement_with_extracted_graph": 0.5,
+      "supported_queries": 12,
+      "deployment_cost_totals": {
+        "prompt_tokens": 4358,
+        "completion_tokens": 1041,
+        "image_tokens": 3174,
+        "latency_seconds": 19.236052172258496
+      },
+      "complete_cost_scenes": 6
+    },
+    "diagram": {
+      "valid_receiver_mean_accuracy": 0.4166666666666667,
+      "statuses": {
+        "ok": 1,
+        "invalid_sender_structure": 5
+      },
+      "by_relation": {
+        "above": 0.041666666666666664,
+        "left_of": 0.08333333333333333,
+        "connected": 0.08333333333333333
+      },
+      "by_scene": {
+        "n04_00": 0.4166666666666667,
+        "n08_00": 0.0,
+        "n12_00": 0.0,
+        "n04_01": 0.0,
+        "n08_01": 0.0,
+        "n12_01": 0.0
+      },
+      "mean_agreement_with_extracted_graph": 0.4166666666666667,
+      "supported_queries": 12,
+      "deployment_cost_totals": {
+        "prompt_tokens": 4819,
+        "completion_tokens": 1041,
+        "image_tokens": 3703,
+        "latency_seconds": 19.319876053370535
+      },
+      "complete_cost_scenes": 6
+    },
+    "direct_image": {
+      "valid_receiver_mean_accuracy": 0.5277777777777778,
+      "statuses": {
+        "ok": 6
+      },
+      "by_relation": {
+        "above": 0.4583333333333333,
+        "left_of": 0.5833333333333334,
+        "connected": 0.5416666666666666
+      },
+      "by_scene": {
+        "n04_00": 0.5,
+        "n08_00": 0.4166666666666667,
+        "n12_00": 0.5833333333333334,
+        "n04_01": 0.5833333333333334,
+        "n08_01": 0.5833333333333334,
+        "n12_01": 0.5
+      },
+      "mean_agreement_with_extracted_graph": null,
+      "supported_queries": 0,
+      "deployment_cost_totals": {
+        "prompt_tokens": 5568,
+        "completion_tokens": 618,
+        "image_tokens": 3174,
+        "latency_seconds": 11.610682350583375
+      },
+      "complete_cost_scenes": 6
+    }
+  },
+  "extraction": {
+    "valid_scenes": 1,
+    "scene_metrics": [
+      {
+        "task": "n04_00",
+        "coordinate_recall": 1.0,
+        "edge_recall": 1.0,
+        "edge_precision": 1.0,
+        "edge_f1": 1.0
+      }
+    ],
+    "mean_coordinate_recall": 1.0,
+    "mean_edge_precision": 1.0,
+    "mean_edge_recall": 1.0,
+    "mean_edge_f1": 1.0
+  },
+  "missing_or_invalid_receiver_values": 0,
+  "interpretation_warning": "Shared sender failures are scored zero in operational means. Examine valid scene counts before comparing representations; valid-only means are selection-conditioned.",
+  "actual_calls": 27,
+  "actual_inference_latency_seconds": 68.94283945206553,
+  "truncated_calls": 0
+}

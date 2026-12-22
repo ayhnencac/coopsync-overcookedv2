@@ -1,0 +1,34 @@
+test_balanced_smoke_selection (test_harness.HarnessTests.test_balanced_smoke_selection) ... ok
+test_bootstrap_pairs (test_harness.HarnessTests.test_bootstrap_pairs) ... ok
+test_budget_before_transport_and_remote_endpoint_rejection (test_harness.HarnessTests.test_budget_before_transport_and_remote_endpoint_rejection) ... ok
+test_complete_fixture_pipeline_no_network (test_harness.HarnessTests.test_complete_fixture_pipeline_no_network) ... ok
+test_observation_boundary (test_harness.HarnessTests.test_observation_boundary) ... ok
+test_real_loopback_transport_and_call_cap (test_harness.HarnessTests.test_real_loopback_transport_and_call_cap) ... ok
+test_reject_invalid_structure (test_harness.HarnessTests.test_reject_invalid_structure) ... ok
+test_same_content_roundtrip_and_unique_questions (test_harness.HarnessTests.test_same_content_roundtrip_and_unique_questions) ... ok
+test_scoring_rejects_numbers_and_missing (test_harness.HarnessTests.test_scoring_rejects_numbers_and_missing) ... ok
+test_absent_edge_requires_explicit_complete_list (test_selector.SelectorTests.test_absent_edge_requires_explicit_complete_list) ... ok
+test_features_do_not_contain_payload_or_answers (test_selector.SelectorTests.test_features_do_not_contain_payload_or_answers) ... ok
+test_gains_and_budget_and_canonical_order (test_selector.SelectorTests.test_gains_and_budget_and_canonical_order) ... ok
+test_partial_positions_do_not_count_as_answerable (test_selector.SelectorTests.test_partial_positions_do_not_count_as_answerable) ... ok
+test_receiver_packet_never_reads_answers (test_selector.SelectorTests.test_receiver_packet_never_reads_answers) ... ok
+test_split_isolation_and_truth (test_selector.SelectorTests.test_split_isolation_and_truth) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.619s
+
+OK
+{
+  "mode": "fixture_transport_test",
+  "model": "TEST_FIXTURE",
+  "endpoint": "http://127.0.0.1:8000/v1",
+  "max_calls": 42,
+  "max_seconds": 10,
+  "max_output_tokens": 1024,
+  "temperature": 0,
+  "created_unix": 1796268280.914933,
+  "status": "completed",
+  "actual_calls": 0,
+  "scenes": 6,
+  "elapsed_seconds": 0.015363083002739586
+}

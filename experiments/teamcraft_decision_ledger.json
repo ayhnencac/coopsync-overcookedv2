@@ -1,0 +1,88 @@
+[
+  {
+    "seed": 31,
+    "target_count": 11,
+    "target_material": "purple_wool",
+    "target_coordinate": [
+      4284,
+      64,
+      1127
+    ],
+    "receiver": "bot2",
+    "sender": "bot1",
+    "sender_target_view": 2,
+    "sender_consistent_pixels": 5546,
+    "receiver_consistent_pixels": null,
+    "two_way_jpeg_bytes": 14621,
+    "answer_key_action_hits": 1,
+    "frozen_receiver_request_only": "unknown",
+    "frozen_receiver_relevant_reply": "unknown",
+    "communication_gain_observed": false,
+    "evidence_jobs": [
+      42831,
+      42855,
+      42861,
+      43098,
+      43107,
+      43125,
+      43131
+    ],
+    "receiver_visibility": "unverified: view-1 remove/restore control changed substantially; zero consistent pixels is not a valid absence result",
+    "private_visual_evidence_confirmed": false
+  },
+  {
+    "seed": 3,
+    "target_count": 12,
+    "target_material": "sandstone",
+    "target_coordinate": [
+      4284,
+      64,
+      1125
+    ],
+    "receiver": "bot2",
+    "sender": "bot1",
+    "sender_target_view": 2,
+    "sender_consistent_pixels": 631,
+    "receiver_consistent_pixels": null,
+    "two_way_jpeg_bytes": 13660,
+    "answer_key_action_hits": 1,
+    "frozen_receiver_request_only": "sandstone",
+    "frozen_receiver_relevant_reply": "sandstone",
+    "communication_gain_observed": false,
+    "evidence_jobs": [
+      42884,
+      42894,
+      42899,
+      43110
+    ],
+    "receiver_visibility": "unverified: view-1 remove/restore control changed substantially; zero consistent pixels is not a valid absence result",
+    "private_visual_evidence_confirmed": false
+  },
+  {
+    "seed": 11,
+    "target_count": 12,
+    "target_material": "orange_concrete",
+    "target_coordinate": [
+      4284,
+      65,
+      1125
+    ],
+    "receiver": "bot2",
+    "sender": "bot1",
+    "sender_target_view": null,
+    "sender_consistent_pixels": 0,
+    "receiver_consistent_pixels": 0,
+    "two_way_jpeg_bytes": null,
+    "answer_key_action_hits": null,
+    "frozen_receiver_request_only": null,
+    "frozen_receiver_relevant_reply": null,
+    "communication_gain_observed": null,
+    "exclusion_reason": "Ablation results were inconsistent across command-timing variants; the revised audit failed a known seed-31 positive control. Private visibility for this seed is unverified.",
+    "evidence_jobs": [
+      42902,
+      42952,
+      43050,
+      43058
+    ]
+  }
+]

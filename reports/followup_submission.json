@@ -1,0 +1,19 @@
+{
+  "audit_failed_leakage_guard": 41103,
+  "audit_completed": 41108,
+  "single_query_3b_completed": 41104,
+  "prepare_7b": 41115,
+  "receiver_7b": 41125,
+  "dependency": "held until verified login-node preparation; released automatically on success; cancelled on failure",
+  "cpu_release": "/home/hjh/interactive-ai-comm/releases/audit-v2-20261203",
+  "receiver_release": "/home/hjh/interactive-ai-comm/releases/receiver-7b-20261203",
+  "receiver_output": "/home/hjh/interactive-ai-comm/outputs/receiver-7b-41125",
+  "receiver_log": "/home/hjh/interactive-ai-comm/logs/receiver-7b-41125.log",
+  "new_gpu_limit_minutes": 15,
+  "tests_passed": 17,
+  "seven_b_results": "not yet available",
+  "prepare_7b_state": "41115 failed: compute node network timeout",
+  "receiver_7b_initial_state": "41116 cancelled automatically after failed dependency",
+  "preparation_pid": 2823716,
+  "preparation_log": "/home/hjh/interactive-ai-comm/logs/prepare-release-41125.log"
+}
